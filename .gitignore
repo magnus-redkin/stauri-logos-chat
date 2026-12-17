@@ -1,0 +1,7 @@
+target/
+/tmp/
+result
+result-*
+*.lgx
+.alice/
+.bob/
