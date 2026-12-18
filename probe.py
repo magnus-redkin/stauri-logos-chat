@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Консольный зонд chat-first чатов через logos-chat-module.
+"""Console probe for chat-first chats through logos-chat-module.
 
-Скрипт управляет двумя изолированными демонами logosctl (alice и bob) и
-вызывает chat_module через `logosctl call`. Это даёт проверить 1:1 и группу
-без Tauri, увидеть JSON-ответы модуля и снять образцы формата.
+The script drives two isolated logosctl daemons (alice and bob) and calls
+chat_module via `logosctl call`. This lets us test 1:1 and group chats
+without Tauri, inspect the module's JSON responses and capture format samples.
 """
 from __future__ import annotations
 
@@ -31,14 +31,14 @@ def profile_home(profile: str) -> Path:
 
 def run(profile: str, *args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
     if not LOGOSCTL.exists():
-        raise SystemExit(f"logosctl не найден: {LOGOSCTL}\nСначала соберите стек: scripts/build-stack.sh")
+        raise SystemExit(f"logosctl not found: {LOGOSCTL}\nBuild the stack first: scripts/build-stack.sh")
     env = os.environ.copy()
     env["HOME"] = str(profile_home(profile))
     profile_home(profile).mkdir(parents=True, exist_ok=True)
     cmd = [str(LOGOSCTL), "--config-dir", str(profile_dir(profile)), *args]
     p = subprocess.run(cmd, text=True, capture_output=True, env=env)
     if check and p.returncode != 0:
-        raise SystemExit(f"ошибка команды {' '.join(cmd)}\nstdout: {p.stdout}\nstderr: {p.stderr}")
+        raise SystemExit(f"command failed: {' '.join(cmd)}\nstdout: {p.stdout}\nstderr: {p.stderr}")
     return p
 
 
@@ -46,7 +46,7 @@ def parse_json(text: str):
     try:
         return json.loads(text.strip())
     except json.JSONDecodeError:
-        # logosctl может печатать предупреждения перед JSON
+        # logosctl may print warnings before the JSON
         for line in reversed(text.strip().splitlines()):
             try:
                 return json.loads(line)
@@ -59,13 +59,13 @@ def call(profile: str, method: str, *args: str):
     p = run(profile, "call", "chat_module", method, *args)
     data = parse_json(p.stdout)
     if data is None:
-        raise SystemExit(f"не удалось разобрать ответ {method}: {p.stdout!r}")
+        raise SystemExit(f"failed to parse {method} response: {p.stdout!r}")
     if data.get("status") != "ok":
-        raise SystemExit(f"{method} ({profile}) не удался: {data}")
+        raise SystemExit(f"{method} ({profile}) failed: {data}")
     result = data.get("result")
     if isinstance(result, dict) and "success" in result:
         if not result.get("success"):
-            raise SystemExit(f"{method} ({profile}) вернул ошибку: {result.get('error')}")
+            raise SystemExit(f"{method} ({profile}) returned an error: {result.get('error')}")
         return result.get("value")
     return result
 
@@ -75,7 +75,7 @@ def start_daemons(profiles: list[str]) -> None:
         r = run(profile, "daemon", "start", "--detach", check=False)
         if r.returncode != 0 and "already" not in (r.stdout + r.stderr).lower():
             print(r.stdout + r.stderr, file=sys.stderr)
-            raise SystemExit(f"не удалось запустить демон {profile}")
+            raise SystemExit(f"failed to start daemon {profile}")
 
 
 def stop_daemons(profiles: list[str]) -> None:
@@ -87,7 +87,7 @@ def lgx_files() -> list[str]:
     lgx_dir = STACK / "lgx"
     files = sorted(str(p) for p in lgx_dir.glob("*.lgx"))
     if not files:
-        raise SystemExit(f"в {lgx_dir} нет .lgx — соберите стек: scripts/build-stack.sh")
+        raise SystemExit(f"no .lgx files in {lgx_dir} — build the stack first: scripts/build-stack.sh")
     return files
 
 
@@ -97,7 +97,7 @@ def install_modules(profiles: list[str]) -> None:
         p = run(profile, "install", *files, "-y", check=False)
         if p.returncode != 0:
             print(p.stdout + p.stderr, file=sys.stderr)
-            raise SystemExit(f"install ({profile}) не удался")
+            raise SystemExit(f"install ({profile}) failed")
 
 
 def load_chat(profiles: list[str]) -> None:
@@ -120,10 +120,10 @@ def wait_online(profile: str, timeout: float = 180.0) -> None:
         if state == "error":
             raise SystemExit(f"{profile}: delivery error: {st.get('detail')}")
         time.sleep(2)
-    raise SystemExit(f"{profile}: delivery не поднялся за {timeout:.0f} с")
+    raise SystemExit(f"{profile}: delivery did not come up within {timeout:.0f}s")
 
 
-def wait_for(predicate, timeout: float = 180.0, interval: float = 3.0, what: str = "условие"):
+def wait_for(predicate, timeout: float = 180.0, interval: float = 3.0, what: str = "condition"):
     deadline = time.time() + timeout
     last = None
     while time.time() < deadline:
@@ -131,7 +131,7 @@ def wait_for(predicate, timeout: float = 180.0, interval: float = 3.0, what: str
         if last:
             return last
         time.sleep(interval)
-    raise SystemExit(f"не дождались: {what}; последнее: {last!r}")
+    raise SystemExit(f"timed out waiting for: {what}; last: {last!r}")
 
 
 def ensure_ready(profiles: list[str]) -> None:
@@ -142,11 +142,11 @@ def ensure_ready(profiles: list[str]) -> None:
         try:
             call(profile, "init", 'json:{"delivery_preset":"logos.dev","log_level":"debug"}')
         except SystemExit:
-            # повторный init в уже инициализированном демоне допустим, но не обязателен
+            # a repeated init in an already initialised daemon is allowed but not required
             pass
     for profile in profiles:
         wait_online(profile)
-    # начальные подписки на delivery отправляются асинхронно
+    # initial delivery subscriptions are sent asynchronously
     time.sleep(5)
 
 
@@ -163,21 +163,21 @@ def cmd_roundtrip(args: argparse.Namespace) -> None:
     print("bob convo:", convo)
     wait_for(
         lambda: any(c.get("convo_id") == convo for c in (call("alice", "list_conversations") or [])),
-        what="alice видит приглашение",
+        what="alice sees the invitation",
     )
     print("alice joined", convo)
 
     call("bob", "send_message", convo, "hello-from-bob")
     wait_for(
         lambda: any(m.get("content") == "hello-from-bob" for m in (call("alice", "get_messages", convo) or [])),
-        what="alice получила сообщение bob",
+        what="alice got bob's message",
     )
     print("alice got message")
 
     call("alice", "send_message", convo, "hi-bob-got-it")
     wait_for(
         lambda: any(m.get("content") == "hi-bob-got-it" for m in (call("bob", "get_messages", convo) or [])),
-        what="bob получил ответ alice",
+        what="bob got alice's reply",
     )
     print("bob got reply")
     print("OK")

@@ -5,3 +5,6 @@ result-*
 *.lgx
 .alice/
 .bob/
+
+__pycache__/
+*.pyc
