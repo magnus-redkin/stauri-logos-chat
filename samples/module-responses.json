@@ -1,0 +1,309 @@
+{
+  "alice": {
+    "conversations": [
+      {
+        "convo_id": "f8e90385f727f5caba85ea99cc507191",
+        "history_only": true,
+        "kind": "direct",
+        "last_activity_ms": 1797577638974,
+        "message_count": 2,
+        "peer": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+        "preview": "hi-bob-got-it",
+        "protocol": "GroupV1"
+      },
+      {
+        "convo_id": "b3dc9c38546674e01dfdfa7140cfccca",
+        "description": "Group probe from stauri-logos-chat",
+        "history_only": false,
+        "kind": "group",
+        "last_activity_ms": 1797577966064,
+        "message_count": 3,
+        "name": "Stauri Test Group",
+        "preview": "hi-group-from-carol",
+        "protocol": "GroupV3"
+      }
+    ],
+    "messages": {
+      "f8e90385f727f5caba85ea99cc507191": [
+        {
+          "content": "hello-from-bob",
+          "delivered": false,
+          "from_self": false,
+          "sender": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+          "timestamp_ms": 1797577636199
+        },
+        {
+          "content": "hi-bob-got-it",
+          "delivered": false,
+          "from_self": true,
+          "message_id": "72f24a7f02ae0a8afdbb6009d3eecef50bc24378086183e95e475f90246fbe05",
+          "timestamp_ms": 1797577638974
+        }
+      ],
+      "b3dc9c38546674e01dfdfa7140cfccca": [
+        {
+          "content": "hello-group-from-alice",
+          "delivered": true,
+          "from_self": true,
+          "message_id": "21f394c7f5afcc4f0ea778051e7abc4176f22a92584f806e638402941ccc5ef6",
+          "timestamp_ms": 1797577955816
+        },
+        {
+          "content": "reply-group-from-bob",
+          "delivered": false,
+          "from_self": false,
+          "sender": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+          "timestamp_ms": 1797577962916
+        },
+        {
+          "content": "hi-group-from-carol",
+          "delivered": false,
+          "from_self": false,
+          "sender": "2b9318831a64388193346a05ffd25eb653552414cde3b596a8b7d57254b85e23",
+          "timestamp_ms": 1797577966064
+        }
+      ]
+    },
+    "group_members": {
+      "b3dc9c38546674e01dfdfa7140cfccca": [
+        {
+          "address": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+          "pending": false
+        },
+        {
+          "address": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+          "pending": false
+        },
+        {
+          "address": "2b9318831a64388193346a05ffd25eb653552414cde3b596a8b7d57254b85e23",
+          "pending": false
+        }
+      ]
+    },
+    "debug_data": {
+      "b3dc9c38546674e01dfdfa7140cfccca": {
+        "epoch": 2,
+        "epoch_fingerprint": "f7d74866a824e8",
+        "members": [
+          {
+            "account": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+            "epoch": 2,
+            "epoch_fingerprint": "f7d74866a824e8",
+            "signer": "2e2bd91f8c446bf883187872b04ab80948bca6cd9991caa0d2dde77cb6855372",
+            "sync": "synced"
+          },
+          {
+            "account": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+            "epoch": 2,
+            "epoch_fingerprint": "f7d74866a824e8",
+            "signer": "8c9612a37b3f75ebc6d554f70a8af73d1eb80a517a13d52bb7729bcf6796b106",
+            "sync": "synced"
+          },
+          {
+            "account": "2b9318831a64388193346a05ffd25eb653552414cde3b596a8b7d57254b85e23",
+            "epoch": 2,
+            "epoch_fingerprint": "f7d74866a824e8",
+            "signer": "39856cdef86dfe365d84ec5f5c3a8334182353a1b6025c3238b5f730c176ceeb",
+            "sync": "synced"
+          }
+        ]
+      }
+    }
+  },
+  "bob": {
+    "conversations": [
+      {
+        "convo_id": "f8e90385f727f5caba85ea99cc507191",
+        "history_only": true,
+        "kind": "direct",
+        "last_activity_ms": 1797577645945,
+        "message_count": 2,
+        "peer": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+        "preview": "hi-bob-got-it",
+        "protocol": "DirectV1"
+      },
+      {
+        "convo_id": "b3dc9c38546674e01dfdfa7140cfccca",
+        "description": "Group probe from stauri-logos-chat",
+        "history_only": false,
+        "kind": "group",
+        "last_activity_ms": 1797577965846,
+        "message_count": 3,
+        "name": "Stauri Test Group",
+        "preview": "hi-group-from-carol",
+        "protocol": "GroupV3"
+      }
+    ],
+    "messages": {
+      "f8e90385f727f5caba85ea99cc507191": [
+        {
+          "content": "hello-from-bob",
+          "delivered": false,
+          "from_self": true,
+          "message_id": "8d4daaae2e514c52cf9aa354b44dd71be3c6f655c0afec8921ff8e0960055477",
+          "timestamp_ms": 1797577635862
+        },
+        {
+          "content": "hi-bob-got-it",
+          "delivered": false,
+          "from_self": false,
+          "sender": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+          "timestamp_ms": 1797577645945
+        }
+      ],
+      "b3dc9c38546674e01dfdfa7140cfccca": [
+        {
+          "content": "hello-group-from-alice",
+          "delivered": false,
+          "from_self": false,
+          "sender": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+          "timestamp_ms": 1797577961708
+        },
+        {
+          "content": "reply-group-from-bob",
+          "delivered": true,
+          "from_self": true,
+          "message_id": "9117f38cf0eab363d92ad85007ba448635e2a7513f22f4ffabf6c22e1096aad5",
+          "timestamp_ms": 1797577962050
+        },
+        {
+          "content": "hi-group-from-carol",
+          "delivered": false,
+          "from_self": false,
+          "sender": "2b9318831a64388193346a05ffd25eb653552414cde3b596a8b7d57254b85e23",
+          "timestamp_ms": 1797577965846
+        }
+      ]
+    },
+    "group_members": {
+      "b3dc9c38546674e01dfdfa7140cfccca": [
+        {
+          "address": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+          "pending": false
+        },
+        {
+          "address": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+          "pending": false
+        },
+        {
+          "address": "2b9318831a64388193346a05ffd25eb653552414cde3b596a8b7d57254b85e23",
+          "pending": false
+        }
+      ]
+    },
+    "debug_data": {
+      "b3dc9c38546674e01dfdfa7140cfccca": {
+        "epoch": 2,
+        "epoch_fingerprint": "f7d74866a824e8",
+        "members": [
+          {
+            "account": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+            "epoch": 2,
+            "epoch_fingerprint": "f7d74866a824e8",
+            "signer": "2e2bd91f8c446bf883187872b04ab80948bca6cd9991caa0d2dde77cb6855372",
+            "sync": "synced"
+          },
+          {
+            "account": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+            "epoch": 2,
+            "epoch_fingerprint": "f7d74866a824e8",
+            "signer": "8c9612a37b3f75ebc6d554f70a8af73d1eb80a517a13d52bb7729bcf6796b106",
+            "sync": "synced"
+          },
+          {
+            "account": "2b9318831a64388193346a05ffd25eb653552414cde3b596a8b7d57254b85e23",
+            "epoch": 2,
+            "epoch_fingerprint": "f7d74866a824e8",
+            "signer": "39856cdef86dfe365d84ec5f5c3a8334182353a1b6025c3238b5f730c176ceeb",
+            "sync": "synced"
+          }
+        ]
+      }
+    }
+  },
+  "carol": {
+    "conversations": [
+      {
+        "convo_id": "b3dc9c38546674e01dfdfa7140cfccca",
+        "description": "Group probe from stauri-logos-chat",
+        "history_only": false,
+        "kind": "group",
+        "last_activity_ms": 1797577965211,
+        "message_count": 3,
+        "name": "Stauri Test Group",
+        "preview": "hi-group-from-carol",
+        "protocol": "GroupV3"
+      }
+    ],
+    "messages": {
+      "b3dc9c38546674e01dfdfa7140cfccca": [
+        {
+          "content": "hello-group-from-alice",
+          "delivered": false,
+          "from_self": false,
+          "sender": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+          "timestamp_ms": 1797577961707
+        },
+        {
+          "content": "reply-group-from-bob",
+          "delivered": false,
+          "from_self": false,
+          "sender": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+          "timestamp_ms": 1797577962819
+        },
+        {
+          "content": "hi-group-from-carol",
+          "delivered": false,
+          "from_self": true,
+          "message_id": "df80b8bf35a0ebf2a554668869fafdbf6de32e925ef63497020cbffb3f43f853",
+          "timestamp_ms": 1797577965211
+        }
+      ]
+    },
+    "group_members": {
+      "b3dc9c38546674e01dfdfa7140cfccca": [
+        {
+          "address": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+          "pending": false
+        },
+        {
+          "address": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+          "pending": false
+        },
+        {
+          "address": "2b9318831a64388193346a05ffd25eb653552414cde3b596a8b7d57254b85e23",
+          "pending": false
+        }
+      ]
+    },
+    "debug_data": {
+      "b3dc9c38546674e01dfdfa7140cfccca": {
+        "epoch": 2,
+        "epoch_fingerprint": "f7d74866a824e8",
+        "members": [
+          {
+            "account": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+            "epoch": 2,
+            "epoch_fingerprint": "f7d74866a824e8",
+            "signer": "2e2bd91f8c446bf883187872b04ab80948bca6cd9991caa0d2dde77cb6855372",
+            "sync": "synced"
+          },
+          {
+            "account": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+            "epoch": 2,
+            "epoch_fingerprint": "f7d74866a824e8",
+            "signer": "8c9612a37b3f75ebc6d554f70a8af73d1eb80a517a13d52bb7729bcf6796b106",
+            "sync": "synced"
+          },
+          {
+            "account": "2b9318831a64388193346a05ffd25eb653552414cde3b596a8b7d57254b85e23",
+            "epoch": 2,
+            "epoch_fingerprint": "f7d74866a824e8",
+            "signer": "39856cdef86dfe365d84ec5f5c3a8334182353a1b6025c3238b5f730c176ceeb",
+            "sync": "synced"
+          }
+        ]
+      }
+    }
+  }
+}

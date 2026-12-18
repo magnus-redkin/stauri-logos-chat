@@ -1,0 +1,790 @@
+{
+  "before": {
+    "alice": {
+      "5c19efcfe6e27c5acc132f79b34309ae": {
+        "conversation": {
+          "convo_id": "5c19efcfe6e27c5acc132f79b34309ae",
+          "history_only": false,
+          "kind": "direct",
+          "last_activity_ms": 1797578061424,
+          "message_count": 10,
+          "peer": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+          "preview": "resource-message-4",
+          "protocol": "GroupV1"
+        },
+        "messages": [
+          {
+            "content": "resource-reply-0",
+            "delivered": false,
+            "from_self": true,
+            "message_id": "476b2504e5b8a740fa68dae05c1679fa2c021608e47ef5339ead2275f65c6712",
+            "timestamp_ms": 1797578048187
+          },
+          {
+            "content": "resource-message-0",
+            "delivered": false,
+            "from_self": false,
+            "sender": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+            "timestamp_ms": 1797578048380
+          },
+          {
+            "content": "resource-reply-1",
+            "delivered": false,
+            "from_self": true,
+            "message_id": "41b1814d0d3470f548ad8b37d959487982442b49e6a5cb8ee2a7fec34af1ccd9",
+            "timestamp_ms": 1797578048866
+          },
+          {
+            "content": "resource-message-1",
+            "delivered": false,
+            "from_self": false,
+            "sender": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+            "timestamp_ms": 1797578049323
+          },
+          {
+            "content": "resource-reply-2",
+            "delivered": false,
+            "from_self": true,
+            "message_id": "91c6d628cf7777af4fafd8a9fdc0030ffd2c48b5823a361a847c78977687f399",
+            "timestamp_ms": 1797578049498
+          },
+          {
+            "content": "resource-message-2",
+            "delivered": false,
+            "from_self": false,
+            "sender": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+            "timestamp_ms": 1797578049853
+          },
+          {
+            "content": "resource-reply-3",
+            "delivered": false,
+            "from_self": true,
+            "message_id": "3a5b829dae5734fa768a74479b5187eee1495f84b001b25d5f56ba5476caf87e",
+            "timestamp_ms": 1797578050173
+          },
+          {
+            "content": "resource-reply-4",
+            "delivered": false,
+            "from_self": true,
+            "message_id": "74cffc05824db445f75ad51ec0102244e7a2986808f9cb0d9aec4c027e71575e",
+            "timestamp_ms": 1797578050800
+          },
+          {
+            "content": "resource-message-3",
+            "delivered": false,
+            "from_self": false,
+            "sender": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+            "timestamp_ms": 1797578061383
+          },
+          {
+            "content": "resource-message-4",
+            "delivered": false,
+            "from_self": false,
+            "sender": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+            "timestamp_ms": 1797578061424
+          }
+        ]
+      },
+      "f8e90385f727f5caba85ea99cc507191": {
+        "conversation": {
+          "convo_id": "f8e90385f727f5caba85ea99cc507191",
+          "history_only": true,
+          "kind": "direct",
+          "last_activity_ms": 1797577638974,
+          "message_count": 2,
+          "peer": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+          "preview": "hi-bob-got-it",
+          "protocol": "GroupV1"
+        },
+        "messages": [
+          {
+            "content": "hello-from-bob",
+            "delivered": false,
+            "from_self": false,
+            "sender": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+            "timestamp_ms": 1797577636199
+          },
+          {
+            "content": "hi-bob-got-it",
+            "delivered": false,
+            "from_self": true,
+            "message_id": "72f24a7f02ae0a8afdbb6009d3eecef50bc24378086183e95e475f90246fbe05",
+            "timestamp_ms": 1797577638974
+          }
+        ]
+      },
+      "b3dc9c38546674e01dfdfa7140cfccca": {
+        "conversation": {
+          "convo_id": "b3dc9c38546674e01dfdfa7140cfccca",
+          "description": "Group probe from stauri-logos-chat",
+          "history_only": true,
+          "kind": "group",
+          "last_activity_ms": 1797577966064,
+          "message_count": 3,
+          "name": "Stauri Test Group",
+          "preview": "hi-group-from-carol",
+          "protocol": "GroupV3"
+        },
+        "messages": [
+          {
+            "content": "hello-group-from-alice",
+            "delivered": true,
+            "from_self": true,
+            "message_id": "21f394c7f5afcc4f0ea778051e7abc4176f22a92584f806e638402941ccc5ef6",
+            "timestamp_ms": 1797577955816
+          },
+          {
+            "content": "reply-group-from-bob",
+            "delivered": false,
+            "from_self": false,
+            "sender": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+            "timestamp_ms": 1797577962916
+          },
+          {
+            "content": "hi-group-from-carol",
+            "delivered": false,
+            "from_self": false,
+            "sender": "2b9318831a64388193346a05ffd25eb653552414cde3b596a8b7d57254b85e23",
+            "timestamp_ms": 1797577966064
+          }
+        ]
+      }
+    },
+    "bob": {
+      "5c19efcfe6e27c5acc132f79b34309ae": {
+        "conversation": {
+          "convo_id": "5c19efcfe6e27c5acc132f79b34309ae",
+          "history_only": false,
+          "kind": "direct",
+          "last_activity_ms": 1797578051111,
+          "message_count": 10,
+          "peer": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+          "preview": "resource-reply-4",
+          "protocol": "DirectV1"
+        },
+        "messages": [
+          {
+            "content": "resource-message-0",
+            "delivered": false,
+            "from_self": true,
+            "message_id": "7f7618ad6257eda0ccf20c1c7c5f6c39f996a13a0db4f7512819f79651c5d9a4",
+            "timestamp_ms": 1797578048024
+          },
+          {
+            "content": "resource-reply-0",
+            "delivered": false,
+            "from_self": false,
+            "sender": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+            "timestamp_ms": 1797578048470
+          },
+          {
+            "content": "resource-message-1",
+            "delivered": false,
+            "from_self": true,
+            "message_id": "6069cf0414594674346126186a29637fb3335cc48fd912786d465bbd3ec92171",
+            "timestamp_ms": 1797578048771
+          },
+          {
+            "content": "resource-reply-1",
+            "delivered": false,
+            "from_self": false,
+            "sender": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+            "timestamp_ms": 1797578049146
+          },
+          {
+            "content": "resource-message-2",
+            "delivered": false,
+            "from_self": true,
+            "message_id": "a7fd934c9012bbc9c3cda99dc533a32a32ae2df4a8991ab9fa78108ee4bc1473",
+            "timestamp_ms": 1797578049441
+          },
+          {
+            "content": "resource-message-3",
+            "delivered": false,
+            "from_self": true,
+            "message_id": "a61fd9208d793e385c69334b9fa1f651abbbe8b8e32343324b5de91fb50c3644",
+            "timestamp_ms": 1797578050090
+          },
+          {
+            "content": "resource-reply-2",
+            "delivered": false,
+            "from_self": false,
+            "sender": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+            "timestamp_ms": 1797578050180
+          },
+          {
+            "content": "resource-reply-3",
+            "delivered": false,
+            "from_self": false,
+            "sender": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+            "timestamp_ms": 1797578050337
+          },
+          {
+            "content": "resource-message-4",
+            "delivered": false,
+            "from_self": true,
+            "message_id": "2f60a3c4778e7600045dbc993fb6ffa2f5e1d58277be0286fb513bbb116e35a9",
+            "timestamp_ms": 1797578050738
+          },
+          {
+            "content": "resource-reply-4",
+            "delivered": false,
+            "from_self": false,
+            "sender": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+            "timestamp_ms": 1797578051111
+          }
+        ]
+      },
+      "f8e90385f727f5caba85ea99cc507191": {
+        "conversation": {
+          "convo_id": "f8e90385f727f5caba85ea99cc507191",
+          "history_only": true,
+          "kind": "direct",
+          "last_activity_ms": 1797577645945,
+          "message_count": 2,
+          "peer": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+          "preview": "hi-bob-got-it",
+          "protocol": "DirectV1"
+        },
+        "messages": [
+          {
+            "content": "hello-from-bob",
+            "delivered": false,
+            "from_self": true,
+            "message_id": "8d4daaae2e514c52cf9aa354b44dd71be3c6f655c0afec8921ff8e0960055477",
+            "timestamp_ms": 1797577635862
+          },
+          {
+            "content": "hi-bob-got-it",
+            "delivered": false,
+            "from_self": false,
+            "sender": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+            "timestamp_ms": 1797577645945
+          }
+        ]
+      },
+      "b3dc9c38546674e01dfdfa7140cfccca": {
+        "conversation": {
+          "convo_id": "b3dc9c38546674e01dfdfa7140cfccca",
+          "description": "Group probe from stauri-logos-chat",
+          "history_only": true,
+          "kind": "group",
+          "last_activity_ms": 1797577965846,
+          "message_count": 3,
+          "name": "Stauri Test Group",
+          "preview": "hi-group-from-carol",
+          "protocol": "GroupV3"
+        },
+        "messages": [
+          {
+            "content": "hello-group-from-alice",
+            "delivered": false,
+            "from_self": false,
+            "sender": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+            "timestamp_ms": 1797577961708
+          },
+          {
+            "content": "reply-group-from-bob",
+            "delivered": true,
+            "from_self": true,
+            "message_id": "9117f38cf0eab363d92ad85007ba448635e2a7513f22f4ffabf6c22e1096aad5",
+            "timestamp_ms": 1797577962050
+          },
+          {
+            "content": "hi-group-from-carol",
+            "delivered": false,
+            "from_self": false,
+            "sender": "2b9318831a64388193346a05ffd25eb653552414cde3b596a8b7d57254b85e23",
+            "timestamp_ms": 1797577965846
+          }
+        ]
+      }
+    },
+    "carol": {
+      "b3dc9c38546674e01dfdfa7140cfccca": {
+        "conversation": {
+          "convo_id": "b3dc9c38546674e01dfdfa7140cfccca",
+          "description": "Group probe from stauri-logos-chat",
+          "history_only": true,
+          "kind": "group",
+          "last_activity_ms": 1797577965211,
+          "message_count": 3,
+          "name": "Stauri Test Group",
+          "preview": "hi-group-from-carol",
+          "protocol": "GroupV3"
+        },
+        "messages": [
+          {
+            "content": "hello-group-from-alice",
+            "delivered": false,
+            "from_self": false,
+            "sender": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+            "timestamp_ms": 1797577961707
+          },
+          {
+            "content": "reply-group-from-bob",
+            "delivered": false,
+            "from_self": false,
+            "sender": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+            "timestamp_ms": 1797577962819
+          },
+          {
+            "content": "hi-group-from-carol",
+            "delivered": true,
+            "from_self": true,
+            "message_id": "df80b8bf35a0ebf2a554668869fafdbf6de32e925ef63497020cbffb3f43f853",
+            "timestamp_ms": 1797577965211
+          }
+        ]
+      }
+    }
+  },
+  "after": {
+    "alice": {
+      "b3dc9c38546674e01dfdfa7140cfccca": {
+        "conversation": {
+          "convo_id": "b3dc9c38546674e01dfdfa7140cfccca",
+          "description": "Group probe from stauri-logos-chat",
+          "history_only": true,
+          "kind": "group",
+          "last_activity_ms": 1797577966064,
+          "message_count": 3,
+          "name": "Stauri Test Group",
+          "preview": "hi-group-from-carol",
+          "protocol": "GroupV3"
+        },
+        "messages": [
+          {
+            "content": "hello-group-from-alice",
+            "delivered": true,
+            "from_self": true,
+            "message_id": "21f394c7f5afcc4f0ea778051e7abc4176f22a92584f806e638402941ccc5ef6",
+            "timestamp_ms": 1797577955816
+          },
+          {
+            "content": "reply-group-from-bob",
+            "delivered": false,
+            "from_self": false,
+            "sender": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+            "timestamp_ms": 1797577962916
+          },
+          {
+            "content": "hi-group-from-carol",
+            "delivered": false,
+            "from_self": false,
+            "sender": "2b9318831a64388193346a05ffd25eb653552414cde3b596a8b7d57254b85e23",
+            "timestamp_ms": 1797577966064
+          }
+        ]
+      },
+      "5c19efcfe6e27c5acc132f79b34309ae": {
+        "conversation": {
+          "convo_id": "5c19efcfe6e27c5acc132f79b34309ae",
+          "history_only": true,
+          "kind": "direct",
+          "last_activity_ms": 1797578061424,
+          "message_count": 10,
+          "peer": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+          "preview": "resource-message-4",
+          "protocol": "GroupV1"
+        },
+        "messages": [
+          {
+            "content": "resource-reply-0",
+            "delivered": false,
+            "from_self": true,
+            "message_id": "476b2504e5b8a740fa68dae05c1679fa2c021608e47ef5339ead2275f65c6712",
+            "timestamp_ms": 1797578048187
+          },
+          {
+            "content": "resource-message-0",
+            "delivered": false,
+            "from_self": false,
+            "sender": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+            "timestamp_ms": 1797578048380
+          },
+          {
+            "content": "resource-reply-1",
+            "delivered": false,
+            "from_self": true,
+            "message_id": "41b1814d0d3470f548ad8b37d959487982442b49e6a5cb8ee2a7fec34af1ccd9",
+            "timestamp_ms": 1797578048866
+          },
+          {
+            "content": "resource-message-1",
+            "delivered": false,
+            "from_self": false,
+            "sender": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+            "timestamp_ms": 1797578049323
+          },
+          {
+            "content": "resource-reply-2",
+            "delivered": false,
+            "from_self": true,
+            "message_id": "91c6d628cf7777af4fafd8a9fdc0030ffd2c48b5823a361a847c78977687f399",
+            "timestamp_ms": 1797578049498
+          },
+          {
+            "content": "resource-message-2",
+            "delivered": false,
+            "from_self": false,
+            "sender": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+            "timestamp_ms": 1797578049853
+          },
+          {
+            "content": "resource-reply-3",
+            "delivered": false,
+            "from_self": true,
+            "message_id": "3a5b829dae5734fa768a74479b5187eee1495f84b001b25d5f56ba5476caf87e",
+            "timestamp_ms": 1797578050173
+          },
+          {
+            "content": "resource-reply-4",
+            "delivered": false,
+            "from_self": true,
+            "message_id": "74cffc05824db445f75ad51ec0102244e7a2986808f9cb0d9aec4c027e71575e",
+            "timestamp_ms": 1797578050800
+          },
+          {
+            "content": "resource-message-3",
+            "delivered": false,
+            "from_self": false,
+            "sender": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+            "timestamp_ms": 1797578061383
+          },
+          {
+            "content": "resource-message-4",
+            "delivered": false,
+            "from_self": false,
+            "sender": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+            "timestamp_ms": 1797578061424
+          }
+        ]
+      },
+      "f8e90385f727f5caba85ea99cc507191": {
+        "conversation": {
+          "convo_id": "f8e90385f727f5caba85ea99cc507191",
+          "history_only": true,
+          "kind": "direct",
+          "last_activity_ms": 1797577638974,
+          "message_count": 2,
+          "peer": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+          "preview": "hi-bob-got-it",
+          "protocol": "GroupV1"
+        },
+        "messages": [
+          {
+            "content": "hello-from-bob",
+            "delivered": false,
+            "from_self": false,
+            "sender": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+            "timestamp_ms": 1797577636199
+          },
+          {
+            "content": "hi-bob-got-it",
+            "delivered": false,
+            "from_self": true,
+            "message_id": "72f24a7f02ae0a8afdbb6009d3eecef50bc24378086183e95e475f90246fbe05",
+            "timestamp_ms": 1797577638974
+          }
+        ]
+      }
+    },
+    "bob": {
+      "f8e90385f727f5caba85ea99cc507191": {
+        "conversation": {
+          "convo_id": "f8e90385f727f5caba85ea99cc507191",
+          "history_only": true,
+          "kind": "direct",
+          "last_activity_ms": 1797577645945,
+          "message_count": 2,
+          "peer": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+          "preview": "hi-bob-got-it",
+          "protocol": "DirectV1"
+        },
+        "messages": [
+          {
+            "content": "hello-from-bob",
+            "delivered": false,
+            "from_self": true,
+            "message_id": "8d4daaae2e514c52cf9aa354b44dd71be3c6f655c0afec8921ff8e0960055477",
+            "timestamp_ms": 1797577635862
+          },
+          {
+            "content": "hi-bob-got-it",
+            "delivered": false,
+            "from_self": false,
+            "sender": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+            "timestamp_ms": 1797577645945
+          }
+        ]
+      },
+      "b3dc9c38546674e01dfdfa7140cfccca": {
+        "conversation": {
+          "convo_id": "b3dc9c38546674e01dfdfa7140cfccca",
+          "description": "Group probe from stauri-logos-chat",
+          "history_only": true,
+          "kind": "group",
+          "last_activity_ms": 1797577965846,
+          "message_count": 3,
+          "name": "Stauri Test Group",
+          "preview": "hi-group-from-carol",
+          "protocol": "GroupV3"
+        },
+        "messages": [
+          {
+            "content": "hello-group-from-alice",
+            "delivered": false,
+            "from_self": false,
+            "sender": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+            "timestamp_ms": 1797577961708
+          },
+          {
+            "content": "reply-group-from-bob",
+            "delivered": true,
+            "from_self": true,
+            "message_id": "9117f38cf0eab363d92ad85007ba448635e2a7513f22f4ffabf6c22e1096aad5",
+            "timestamp_ms": 1797577962050
+          },
+          {
+            "content": "hi-group-from-carol",
+            "delivered": false,
+            "from_self": false,
+            "sender": "2b9318831a64388193346a05ffd25eb653552414cde3b596a8b7d57254b85e23",
+            "timestamp_ms": 1797577965846
+          }
+        ]
+      },
+      "5c19efcfe6e27c5acc132f79b34309ae": {
+        "conversation": {
+          "convo_id": "5c19efcfe6e27c5acc132f79b34309ae",
+          "history_only": true,
+          "kind": "direct",
+          "last_activity_ms": 1797578051111,
+          "message_count": 10,
+          "peer": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+          "preview": "resource-reply-4",
+          "protocol": "DirectV1"
+        },
+        "messages": [
+          {
+            "content": "resource-message-0",
+            "delivered": false,
+            "from_self": true,
+            "message_id": "7f7618ad6257eda0ccf20c1c7c5f6c39f996a13a0db4f7512819f79651c5d9a4",
+            "timestamp_ms": 1797578048024
+          },
+          {
+            "content": "resource-reply-0",
+            "delivered": false,
+            "from_self": false,
+            "sender": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+            "timestamp_ms": 1797578048470
+          },
+          {
+            "content": "resource-message-1",
+            "delivered": false,
+            "from_self": true,
+            "message_id": "6069cf0414594674346126186a29637fb3335cc48fd912786d465bbd3ec92171",
+            "timestamp_ms": 1797578048771
+          },
+          {
+            "content": "resource-reply-1",
+            "delivered": false,
+            "from_self": false,
+            "sender": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+            "timestamp_ms": 1797578049146
+          },
+          {
+            "content": "resource-message-2",
+            "delivered": false,
+            "from_self": true,
+            "message_id": "a7fd934c9012bbc9c3cda99dc533a32a32ae2df4a8991ab9fa78108ee4bc1473",
+            "timestamp_ms": 1797578049441
+          },
+          {
+            "content": "resource-message-3",
+            "delivered": false,
+            "from_self": true,
+            "message_id": "a61fd9208d793e385c69334b9fa1f651abbbe8b8e32343324b5de91fb50c3644",
+            "timestamp_ms": 1797578050090
+          },
+          {
+            "content": "resource-reply-2",
+            "delivered": false,
+            "from_self": false,
+            "sender": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+            "timestamp_ms": 1797578050180
+          },
+          {
+            "content": "resource-reply-3",
+            "delivered": false,
+            "from_self": false,
+            "sender": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+            "timestamp_ms": 1797578050337
+          },
+          {
+            "content": "resource-message-4",
+            "delivered": false,
+            "from_self": true,
+            "message_id": "2f60a3c4778e7600045dbc993fb6ffa2f5e1d58277be0286fb513bbb116e35a9",
+            "timestamp_ms": 1797578050738
+          },
+          {
+            "content": "resource-reply-4",
+            "delivered": false,
+            "from_self": false,
+            "sender": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+            "timestamp_ms": 1797578051111
+          }
+        ]
+      }
+    },
+    "carol": {
+      "b3dc9c38546674e01dfdfa7140cfccca": {
+        "conversation": {
+          "convo_id": "b3dc9c38546674e01dfdfa7140cfccca",
+          "description": "Group probe from stauri-logos-chat",
+          "history_only": true,
+          "kind": "group",
+          "last_activity_ms": 1797577965211,
+          "message_count": 3,
+          "name": "Stauri Test Group",
+          "preview": "hi-group-from-carol",
+          "protocol": "GroupV3"
+        },
+        "messages": [
+          {
+            "content": "hello-group-from-alice",
+            "delivered": false,
+            "from_self": false,
+            "sender": "4bf9e42b62f346947c8290f1f38ddb011171d42bf3696281b439dcf1586c0d18",
+            "timestamp_ms": 1797577961707
+          },
+          {
+            "content": "reply-group-from-bob",
+            "delivered": false,
+            "from_self": false,
+            "sender": "237465503f4f1af546484e512b99e7ae921a5075d57a2a273233c8135eded211",
+            "timestamp_ms": 1797577962819
+          },
+          {
+            "content": "hi-group-from-carol",
+            "delivered": true,
+            "from_self": true,
+            "message_id": "df80b8bf35a0ebf2a554668869fafdbf6de32e925ef63497020cbffb3f43f853",
+            "timestamp_ms": 1797577965211
+          }
+        ]
+      }
+    }
+  },
+  "errors": {
+    "alice": {
+      "send_message:5c19efcfe6e27c5acc132f79b34309ae": {
+        "method": "send_message",
+        "module": "chat_module",
+        "result": {
+          "error": "conversation is from a previous session and kept for its history only",
+          "success": false,
+          "value": null
+        },
+        "status": "ok"
+      },
+      "send_message:f8e90385f727f5caba85ea99cc507191": {
+        "method": "send_message",
+        "module": "chat_module",
+        "result": {
+          "error": "conversation is from a previous session and kept for its history only",
+          "success": false,
+          "value": null
+        },
+        "status": "ok"
+      },
+      "send_message:b3dc9c38546674e01dfdfa7140cfccca": {
+        "method": "send_message",
+        "module": "chat_module",
+        "result": {
+          "error": "conversation is from a previous session and kept for its history only",
+          "success": false,
+          "value": null
+        },
+        "status": "ok"
+      },
+      "add_group_members:b3dc9c38546674e01dfdfa7140cfccca": {
+        "method": "add_group_members",
+        "module": "chat_module",
+        "result": {
+          "error": "conversation is from a previous session and kept for its history only",
+          "success": false,
+          "value": null
+        },
+        "status": "ok"
+      }
+    },
+    "bob": {
+      "send_message:5c19efcfe6e27c5acc132f79b34309ae": {
+        "method": "send_message",
+        "module": "chat_module",
+        "result": {
+          "error": "conversation is from a previous session and kept for its history only",
+          "success": false,
+          "value": null
+        },
+        "status": "ok"
+      },
+      "send_message:f8e90385f727f5caba85ea99cc507191": {
+        "method": "send_message",
+        "module": "chat_module",
+        "result": {
+          "error": "conversation is from a previous session and kept for its history only",
+          "success": false,
+          "value": null
+        },
+        "status": "ok"
+      },
+      "send_message:b3dc9c38546674e01dfdfa7140cfccca": {
+        "method": "send_message",
+        "module": "chat_module",
+        "result": {
+          "error": "conversation is from a previous session and kept for its history only",
+          "success": false,
+          "value": null
+        },
+        "status": "ok"
+      },
+      "add_group_members:b3dc9c38546674e01dfdfa7140cfccca": {
+        "method": "add_group_members",
+        "module": "chat_module",
+        "result": {
+          "error": "conversation is from a previous session and kept for its history only",
+          "success": false,
+          "value": null
+        },
+        "status": "ok"
+      }
+    },
+    "carol": {
+      "send_message:b3dc9c38546674e01dfdfa7140cfccca": {
+        "method": "send_message",
+        "module": "chat_module",
+        "result": {
+          "error": "conversation is from a previous session and kept for its history only",
+          "success": false,
+          "value": null
+        },
+        "status": "ok"
+      },
+      "add_group_members:b3dc9c38546674e01dfdfa7140cfccca": {
+        "method": "add_group_members",
+        "module": "chat_module",
+        "result": {
+          "error": "conversation is from a previous session and kept for its history only",
+          "success": false,
+          "value": null
+        },
+        "status": "ok"
+      }
+    }
+  }
+}

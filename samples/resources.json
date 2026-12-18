@@ -1,0 +1,324 @@
+{
+  "profiles": [
+    "alice",
+    "bob",
+    "carol"
+  ],
+  "workload": "5 alternating direct messages in each direction",
+  "idle": {
+    "alice": {
+      "duration_s": 4.8,
+      "max_total_rss_mb": 411.1,
+      "cpu_seconds": 0.18,
+      "avg_cpu_percent": 3.8,
+      "modules": {
+        "capability_module": {
+          "max_rss_mb": 23.9,
+          "cpu_s": 0.0
+        },
+        "chat_module": {
+          "max_rss_mb": 43.4,
+          "cpu_s": 0.0
+        },
+        "daemon": {
+          "max_rss_mb": 31.7,
+          "cpu_s": 0.0
+        },
+        "delivery_module": {
+          "max_rss_mb": 99.9,
+          "cpu_s": 0.18
+        },
+        "membership_allocation_client_module": {
+          "max_rss_mb": 24.8,
+          "cpu_s": 0.0
+        },
+        "modules_state": {
+          "max_rss_mb": 23.1,
+          "cpu_s": 0.0
+        },
+        "package_downloader": {
+          "max_rss_mb": 25.2,
+          "cpu_s": 0.0
+        },
+        "package_manager": {
+          "max_rss_mb": 50.6,
+          "cpu_s": 0.0
+        },
+        "rln_lez_module": {
+          "max_rss_mb": 35.7,
+          "cpu_s": 0.0
+        },
+        "rln_module": {
+          "max_rss_mb": 26.1,
+          "cpu_s": 0.0
+        },
+        "storage_module": {
+          "max_rss_mb": 26.8,
+          "cpu_s": 0.0
+        }
+      }
+    },
+    "bob": {
+      "duration_s": 4.8,
+      "max_total_rss_mb": 415.4,
+      "cpu_seconds": 2.4,
+      "avg_cpu_percent": 50.4,
+      "modules": {
+        "capability_module": {
+          "max_rss_mb": 23.8,
+          "cpu_s": 0.0
+        },
+        "chat_module": {
+          "max_rss_mb": 43.4,
+          "cpu_s": 0.01
+        },
+        "daemon": {
+          "max_rss_mb": 31.7,
+          "cpu_s": 0.0
+        },
+        "delivery_module": {
+          "max_rss_mb": 104.0,
+          "cpu_s": 2.39
+        },
+        "membership_allocation_client_module": {
+          "max_rss_mb": 24.8,
+          "cpu_s": 0.0
+        },
+        "modules_state": {
+          "max_rss_mb": 23.2,
+          "cpu_s": 0.0
+        },
+        "package_downloader": {
+          "max_rss_mb": 25.2,
+          "cpu_s": 0.0
+        },
+        "package_manager": {
+          "max_rss_mb": 50.6,
+          "cpu_s": 0.0
+        },
+        "rln_lez_module": {
+          "max_rss_mb": 35.7,
+          "cpu_s": 0.0
+        },
+        "rln_module": {
+          "max_rss_mb": 26.1,
+          "cpu_s": 0.0
+        },
+        "storage_module": {
+          "max_rss_mb": 26.8,
+          "cpu_s": 0.0
+        }
+      }
+    },
+    "carol": {
+      "duration_s": 4.8,
+      "max_total_rss_mb": 415.1,
+      "cpu_seconds": 1.77,
+      "avg_cpu_percent": 37.1,
+      "modules": {
+        "capability_module": {
+          "max_rss_mb": 23.9,
+          "cpu_s": 0.0
+        },
+        "chat_module": {
+          "max_rss_mb": 43.3,
+          "cpu_s": 0.0
+        },
+        "daemon": {
+          "max_rss_mb": 31.6,
+          "cpu_s": 0.0
+        },
+        "delivery_module": {
+          "max_rss_mb": 103.7,
+          "cpu_s": 1.76
+        },
+        "membership_allocation_client_module": {
+          "max_rss_mb": 24.8,
+          "cpu_s": 0.0
+        },
+        "modules_state": {
+          "max_rss_mb": 23.3,
+          "cpu_s": 0.01
+        },
+        "package_downloader": {
+          "max_rss_mb": 25.2,
+          "cpu_s": 0.0
+        },
+        "package_manager": {
+          "max_rss_mb": 50.6,
+          "cpu_s": 0.0
+        },
+        "rln_lez_module": {
+          "max_rss_mb": 35.7,
+          "cpu_s": 0.0
+        },
+        "rln_module": {
+          "max_rss_mb": 26.1,
+          "cpu_s": 0.0
+        },
+        "storage_module": {
+          "max_rss_mb": 26.8,
+          "cpu_s": 0.0
+        }
+      }
+    }
+  },
+  "active": {
+    "alice": {
+      "duration_s": 15.5,
+      "max_total_rss_mb": 413.6,
+      "cpu_seconds": 0.94,
+      "avg_cpu_percent": 6.1,
+      "modules": {
+        "capability_module": {
+          "max_rss_mb": 23.9,
+          "cpu_s": 0.0
+        },
+        "chat_module": {
+          "max_rss_mb": 44.6,
+          "cpu_s": 0.04
+        },
+        "daemon": {
+          "max_rss_mb": 31.7,
+          "cpu_s": 0.01
+        },
+        "delivery_module": {
+          "max_rss_mb": 101.1,
+          "cpu_s": 0.88
+        },
+        "membership_allocation_client_module": {
+          "max_rss_mb": 24.8,
+          "cpu_s": 0.0
+        },
+        "modules_state": {
+          "max_rss_mb": 23.1,
+          "cpu_s": 0.0
+        },
+        "package_downloader": {
+          "max_rss_mb": 25.2,
+          "cpu_s": 0.01
+        },
+        "package_manager": {
+          "max_rss_mb": 50.6,
+          "cpu_s": 0.0
+        },
+        "rln_lez_module": {
+          "max_rss_mb": 35.7,
+          "cpu_s": 0.0
+        },
+        "rln_module": {
+          "max_rss_mb": 26.1,
+          "cpu_s": 0.0
+        },
+        "storage_module": {
+          "max_rss_mb": 26.8,
+          "cpu_s": 0.0
+        }
+      }
+    },
+    "bob": {
+      "duration_s": 15.5,
+      "max_total_rss_mb": 417.7,
+      "cpu_seconds": 1.38,
+      "avg_cpu_percent": 8.9,
+      "modules": {
+        "capability_module": {
+          "max_rss_mb": 23.8,
+          "cpu_s": 0.0
+        },
+        "chat_module": {
+          "max_rss_mb": 44.8,
+          "cpu_s": 0.03
+        },
+        "daemon": {
+          "max_rss_mb": 31.7,
+          "cpu_s": 0.01
+        },
+        "delivery_module": {
+          "max_rss_mb": 104.9,
+          "cpu_s": 1.33
+        },
+        "membership_allocation_client_module": {
+          "max_rss_mb": 24.8,
+          "cpu_s": 0.0
+        },
+        "modules_state": {
+          "max_rss_mb": 23.2,
+          "cpu_s": 0.0
+        },
+        "package_downloader": {
+          "max_rss_mb": 25.2,
+          "cpu_s": 0.0
+        },
+        "package_manager": {
+          "max_rss_mb": 50.6,
+          "cpu_s": 0.0
+        },
+        "rln_lez_module": {
+          "max_rss_mb": 35.7,
+          "cpu_s": 0.0
+        },
+        "rln_module": {
+          "max_rss_mb": 26.1,
+          "cpu_s": 0.0
+        },
+        "storage_module": {
+          "max_rss_mb": 26.8,
+          "cpu_s": 0.01
+        }
+      }
+    },
+    "carol": {
+      "duration_s": 15.5,
+      "max_total_rss_mb": 415.7,
+      "cpu_seconds": 1.84,
+      "avg_cpu_percent": 11.9,
+      "modules": {
+        "capability_module": {
+          "max_rss_mb": 23.9,
+          "cpu_s": 0.0
+        },
+        "chat_module": {
+          "max_rss_mb": 43.3,
+          "cpu_s": 0.02
+        },
+        "daemon": {
+          "max_rss_mb": 31.6,
+          "cpu_s": 0.0
+        },
+        "delivery_module": {
+          "max_rss_mb": 104.4,
+          "cpu_s": 1.82
+        },
+        "membership_allocation_client_module": {
+          "max_rss_mb": 24.8,
+          "cpu_s": 0.0
+        },
+        "modules_state": {
+          "max_rss_mb": 23.3,
+          "cpu_s": 0.0
+        },
+        "package_downloader": {
+          "max_rss_mb": 25.2,
+          "cpu_s": 0.0
+        },
+        "package_manager": {
+          "max_rss_mb": 50.6,
+          "cpu_s": 0.0
+        },
+        "rln_lez_module": {
+          "max_rss_mb": 35.7,
+          "cpu_s": 0.0
+        },
+        "rln_module": {
+          "max_rss_mb": 26.1,
+          "cpu_s": 0.0
+        },
+        "storage_module": {
+          "max_rss_mb": 26.8,
+          "cpu_s": 0.0
+        }
+      }
+    }
+  }
+}
