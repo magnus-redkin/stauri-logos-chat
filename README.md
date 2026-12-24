@@ -56,6 +56,12 @@ Detailed notes and the migration plan are in `stauri-app/docs/en/logos_migration
   `logos-delivery` flake input. A copy already sits in `delivery_module`'s
   module directory of the `logosctl` stack. The probe links the library built
   from `logos-chat` revision `25f062a` (the one `chat_module` 0.4.1 wraps).
+- `probe_compat.py`—compatibility probe between the embedded client and the
+  official module: starts a `logosctl` daemon with `chat_module` and a
+  `probe-rs` client on the same preset (`--preset logos.dev` by default,
+  `logos.test` also works), then checks direct and group conversations in both
+  directions. `--only` selects steps
+  (`direct-rs2mod,direct-mod2rs,group-rs2mod,group-mod2rs`).
 - `samples/`—captured module responses and reports:
   - `module-responses.json`—conversations, messages, group rosters and
     `get_debug_data` for every profile;
@@ -75,7 +81,7 @@ Detailed notes and the migration plan are in `stauri-app/docs/en/logos_migration
 5. ~~Check restart and history.~~ Done.
 6. ~~Capture new-format message samples for format detection in Stauri.~~ Done.
 7. ~~Measure resource consumption.~~ Done.
-8. Check compatibility with Basecamp/Chat.
+8. ~~Check compatibility with Basecamp/Chat.~~ Done.
 
 ## Status
 
@@ -103,9 +109,8 @@ Detailed notes and the migration plan are in `stauri-app/docs/en/logos_migration
   be read as a stable baseline.
 - `delivery_state` often reports `offline` after an initial `online`, and the
   log shows `waku metadata: Stream Reset!`, but messages still get delivered.
-- Not tested yet: compatibility with Basecamp/Chat, inviting a
-  `history_only` conversation back from a live member, long-running
-  stability.
+- Not tested yet: inviting a `history_only` conversation back from a live
+  member, long-running stability.
 
 ### Embedded Rust probe (`probe-rs`)
 
@@ -133,3 +138,32 @@ Detailed notes and the migration plan are in `stauri-app/docs/en/logos_migration
   to the process's current working directory, not under the chat database
   path; `probe_rs.py` starts each profile with its directory as `cwd`. Stauri
   will need to control that path (or an upstream option for it).
+
+### Compatibility with `chat_module` (Basecamp Chat backend)
+
+- `python3 probe_compat.py` runs the embedded client (`probe-rs`, linked
+  against `logos-chat` `25f062a`) against the official `chat_module` 0.4.1
+  daemon on the same preset and account registry. Both full runs (2026-12-24)
+  pass on `logos.dev` and `logos.test`: a direct conversation created from
+  either side, messages in both directions with the right `sender`, and a
+  group created from either side (`GroupV3`; the module processes
+  `V3 WelcomeMessage` about two minutes later, the MLS commit delay; rosters
+  converge on `{embedded, module}`; messages flow both ways with the right
+  `sender`).
+- The devnet delivery nodes are lossy from some hosts, and both sides show
+  it: the embedded node's debug log drops `relayCount` from 6 to 0 within
+  seconds of connecting and logs `No mesh peer for the given pubsub topic`
+  and lightpush `dial_failure: ... is not accessible`; the module's chat log
+  flaps `delivery is online`/`offline` the same way. A publish then fails
+  with `Unable to send within the delivery window` on whichever side is
+  disconnected. `probe_compat.py` retries message sends (new text per
+  attempt) and group invitations (new group per attempt); the `logos.test`
+  run needed send retries, the final `logos.dev` run passed every step on the
+  first attempt, while earlier `logos.dev` runs lost the embedded group invite
+  at the 120 s finalize.
+- Upstream finding: the `libchat` GroupV3 deferred commit
+  (`COMMIT_FINALIZE_TIMEOUT = 120 s`) is effectively single-shot—if the
+  publish at finalize fails, the invite is lost and the group has to be
+  created again; `chat_module` retries a send that failed with `NotPropagated`.
+  This belongs with the persistence/`history_only` findings in the list of
+  fixes to request from `logos-chat`.

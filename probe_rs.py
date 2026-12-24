@@ -31,19 +31,27 @@ CLK_TCK = os.sysconf("SC_CLK_TCK")
 
 
 class Client:
-    def __init__(self, profile: str, ephemeral: bool = False):
+    def __init__(
+        self,
+        profile: str,
+        ephemeral: bool = False,
+        preset: str | None = None,
+        state: Path | None = None,
+    ):
         if not BINARY.exists():
             raise SystemExit(
                 f"probe-rs not found: {BINARY}\nBuild it: cd probe-rs && cargo build --release"
             )
         self.profile = profile
-        self.dir = STATE / profile
+        self.dir = (state or STATE) / profile
         self.dir.mkdir(parents=True, exist_ok=True)
         env = os.environ.copy()
         env["LD_LIBRARY_PATH"] = f"{LIB_DIR}:{env.get('LD_LIBRARY_PATH', '')}".rstrip(":")
         cmd = [str(BINARY), "--dir", str(self.dir)]
         if ephemeral:
             cmd.append("--ephemeral")
+        if preset:
+            cmd += ["--preset", preset]
         self.log_path = self.dir / "probe-rs.log"
         self.log = open(self.log_path, "a")
         self.proc = subprocess.Popen(
@@ -75,8 +83,14 @@ class Client:
             try:
                 msg = json.loads(line)
             except json.JSONDecodeError:
+                # Native library log line: keep it for debugging.
                 with self.lock:
                     self.stdout_lines.append(line)
+                try:
+                    self.log.write(line + "\n")
+                    self.log.flush()
+                except ValueError:
+                    pass
                 continue
             with self.cond:
                 kind = msg.get("type")
@@ -126,7 +140,8 @@ class Client:
             raise SystemExit(f"{line} ({self.profile}) failed: {result.get('error')}")
         return result.get("data") or {}
 
-    def wait_event(self, predicate, timeout: float = 180, what: str = "event") -> dict:
+    def try_wait_event(self, predicate, timeout: float = 180) -> dict | None:
+        """Return the first matching event, or None when ``timeout`` passes."""
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             with self.cond:
@@ -135,17 +150,32 @@ class Client:
                         return event
                 self.cond.wait(0.5)
             if self.proc.poll() is not None:
-                raise SystemExit(f"{self.profile}: exited while waiting for {what}")
-        raise SystemExit(f"{self.profile}: timed out waiting for {what}")
+                raise SystemExit(f"{self.profile}: exited while waiting for an event")
+        return None
 
-    def wait_message(self, convo_id: str, content: str, timeout: float = 180) -> dict:
-        return self.wait_event(
+    def wait_event(self, predicate, timeout: float = 180, what: str = "event") -> dict:
+        event = self.try_wait_event(predicate, timeout)
+        if event is None:
+            raise SystemExit(f"{self.profile}: timed out waiting for {what}")
+        return event
+
+    def try_wait_message(
+        self, convo_id: str, content: str, timeout: float = 180
+    ) -> dict | None:
+        return self.try_wait_event(
             lambda e: e.get("event") == "message_received"
             and e.get("convo_id") == convo_id
             and e.get("content") == content,
             timeout=timeout,
-            what=f"message {content!r} in {convo_id}",
         )
+
+    def wait_message(self, convo_id: str, content: str, timeout: float = 180) -> dict:
+        event = self.try_wait_message(convo_id, content, timeout)
+        if event is None:
+            raise SystemExit(
+                f"{self.profile}: timed out waiting for message {content!r} in {convo_id}"
+            )
+        return event
 
     def rss_kb(self) -> int:
         total = 0

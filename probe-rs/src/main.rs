@@ -16,6 +16,7 @@ use std::thread;
 use std::time::Duration;
 
 use logos_chat::{DbKey, Event, GroupMetadata, LogosConfig, P2pConfig, open};
+use tracing_subscriber::filter::LevelFilter;
 use serde_json::{Value, json};
 
 /// The probe's throwaway database key. A real client derives the 32 bytes from
@@ -23,6 +24,16 @@ use serde_json::{Value, json};
 const PROBE_DB_KEY: [u8; 32] = *b"probe-rs throwaway db key!!!!!!!";
 
 fn main() {
+    // Optional chat-library tracing on stderr; stderr goes to the probe log.
+    if let Ok(directive) = std::env::var("PROBE_TRACE") {
+        let level = directive.parse().unwrap_or(LevelFilter::DEBUG);
+        let _ = tracing_subscriber::fmt()
+            .with_max_level(level)
+            .with_writer(std::io::stderr)
+            .with_ansi(false)
+            .try_init();
+    }
+
     let mut dir: Option<PathBuf> = None;
     let mut ephemeral = false;
     let mut preset = "logos.test".to_string();

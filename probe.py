@@ -168,13 +168,17 @@ def wait_for(predicate, timeout: float = 180.0, interval: float = 3.0, what: str
     raise SystemExit(f"timed out waiting for: {what}; last: {last!r}")
 
 
-def ensure_ready(profiles: list[str]) -> None:
+def ensure_ready(profiles: list[str], preset: str = "logos.dev") -> None:
     start_daemons(profiles)
     install_modules(profiles)
     load_chat(profiles)
     for profile in profiles:
         try:
-            call(profile, "init", 'json:{"delivery_preset":"logos.dev","log_level":"debug"}')
+            call(
+                profile,
+                "init",
+                'json:' + json.dumps({"delivery_preset": preset, "log_level": "debug"}),
+            )
         except SystemExit:
             # a repeated init in an already initialised daemon is allowed but not required
             pass
