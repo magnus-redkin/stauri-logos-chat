@@ -1,0 +1,33 @@
+{
+  "profiles": [
+    "alice",
+    "bob",
+    "carol"
+  ],
+  "workload": "5 alternating direct messages in each direction",
+  "idle": {
+    "alice": {
+      "rss_mb": 97.1
+    },
+    "bob": {
+      "rss_mb": 97.8
+    },
+    "carol": {
+      "rss_mb": 98.5
+    }
+  },
+  "active": {
+    "alice": {
+      "rss_mb": 100.4,
+      "avg_cpu_percent": 15.2
+    },
+    "bob": {
+      "rss_mb": 100.0,
+      "avg_cpu_percent": 8.8
+    },
+    "carol": {
+      "rss_mb": 99.8,
+      "avg_cpu_percent": 6.5
+    }
+  }
+}

@@ -46,12 +46,23 @@ Detailed notes and the migration plan are in `stauri-app/docs/en/logos_migration
   - `resources`—samples process RSS and CPU from `/proc` while idle and
     during an active 1:1 exchange;
   - `samples`—dumps the module's JSON responses into `samples/`.
+- `probe-rs/`—Rust probe that embeds `logos-chat` directly in the process
+  (`logos_chat::open`), without `logoscore`, `chat_module` or Qt, the way
+  Stauri would use it. One process is one profile; commands come on stdin as
+  JSON lines. `probe_rs.py` drives it (`roundtrip`, `group`, `restart`,
+  `resources`). Build it with
+  `LOGOS_DELIVERY_LIB_DIR=$PWD/tmp/delivery-lib cargo build --release`; that
+  directory needs `liblogosdelivery.so` from a build of the pinned
+  `logos-delivery` flake input. A copy already sits in `delivery_module`'s
+  module directory of the `logosctl` stack. The probe links the library built
+  from `logos-chat` revision `25f062a` (the one `chat_module` 0.4.1 wraps).
 - `samples/`—captured module responses and reports:
   - `module-responses.json`—conversations, messages, group rosters and
     `get_debug_data` for every profile;
   - `restart-history.json`—state before/after restart plus rejected sends and
     invites;
   - `resources.json`—idle and active resource measurements.
+  - `resources-rs.json`—the same measurement for the embedded Rust probe.
 
 ## Plan
 
@@ -95,3 +106,30 @@ Detailed notes and the migration plan are in `stauri-app/docs/en/logos_migration
 - Not tested yet: compatibility with Basecamp/Chat, inviting a
   `history_only` conversation back from a live member, long-running
   stability.
+
+### Embedded Rust probe (`probe-rs`)
+
+- `python3 probe_rs.py roundtrip` (alice, bob) and `group` (alice, bob, carol)
+  pass: the same exchanges as the module probe, through
+  `logos_chat::open`. Direct messages round-trip in seconds; adding a member
+  still takes about two minutes (MLS commit delay); rosters converge on three
+  members and all three directions deliver.
+- **Resources:** one embedded process is ~97–98 MB RSS idle and ~100 MB under
+  load (5 direct messages each way), 6–15% average CPU while active. The
+  `logoscore` stack was ~411–418 MB per daemon spread over ~11 processes. The
+  embedded node still runs in `Core` mode: `P2pConfig` from
+  `embedded-logos-delivery` exposes only `preset`, `port` and `log_level`, so
+  `DeliveryConfig::mode("Edge")` is not reachable through `logos_chat::open`.
+- **Restart:** `IdentityMode::LoadOrCreate` keeps the address and installation
+  across restarts, but conversations do not come back usable in this
+  revision. In the library, `save_conversation` is called only for a
+  `GroupV1` join, and `load_convo` knows only `GroupV1`; a creator's direct
+  conversation is not stored at all. After a restart the joining side lists
+  its conversations with `can_send: false` and `convo_type` fails, i.e. the
+  same read-only state the module calls `history_only`. Message content is
+  not stored by `libchat` at all: the application records it with
+  `message-store`. Upstream `main` still has the same limitation.
+- **Where files go:** the embedded node creates `data/messaging.db` relative
+  to the process's current working directory, not under the chat database
+  path; `probe_rs.py` starts each profile with its directory as `cwd`. Stauri
+  will need to control that path (or an upstream option for it).

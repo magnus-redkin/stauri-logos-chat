@@ -8,3 +8,5 @@ result-*
 
 __pycache__/
 *.pyc
+
+data/

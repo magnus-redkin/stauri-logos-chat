@@ -1,0 +1,19 @@
+[package]
+name = "probe-rs"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "probe-rs"
+path = "src/main.rs"
+
+[dependencies]
+# The chat library itself, at the revision chat_module 0.4.1 wraps. Using the
+# library directly (not logoscore/chat_module) is the point of this probe.
+logos-chat = { git = "https://github.com/logos-messaging/logos-chat", rev = "25f062ab564a81684315aabdde09dd80be50bc0d" }
+crossbeam-channel = "0.5"
+serde_json = "1"
+
+[profile.release]
+panic = "abort"
