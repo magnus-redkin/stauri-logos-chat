@@ -8,16 +8,26 @@
 //! Usage: `probe-rs --dir DIR [--ephemeral] [--preset logos.test]`.
 //! Commands: `addr`, `direct ADDR`, `group NAME DESC`, `add CONVO ADDR`,
 //! `send CONVO TEXT`, `list`, `members CONVO`, `meta CONVO`, `type CONVO`,
-//! `sync CONVO`, `can_send CONVO`, `quit`.
+//! `sync CONVO`, `can_send CONVO`, `history CONVO [LIMIT]`, `conversations`,
+//! `quit`.
+//!
+//! Messages and conversations are also persisted in `app.db` (see `store`):
+//! `message-store` for message bodies and an `app_conversations` table for
+//! the conversation metadata libchat does not keep across restarts.
+
+mod store;
 
 use std::io::{BufRead, Write};
 use std::path::PathBuf;
 use std::thread;
 use std::time::Duration;
 
-use logos_chat::{DbKey, Event, GroupMetadata, LogosConfig, P2pConfig, open};
-use tracing_subscriber::filter::LevelFilter;
+use logos_chat::{DbKey, Event, GroupMetadata, LogosConfig, LogosChatClient, P2pConfig, open};
+use message_store::{Direction, Message};
 use serde_json::{Value, json};
+use tracing_subscriber::filter::LevelFilter;
+
+use store::{AppStore, Conversation, class_from_protocol, now_ms, stored_message_json};
 
 /// The probe's throwaway database key. A real client derives the 32 bytes from
 /// the OS keychain or a password prompt, never from a constant.
@@ -67,6 +77,14 @@ fn main() {
     }
     let db_path = dir.join("chat.db");
 
+    let app = match AppStore::open(&dir.join("app.db")) {
+        Ok(app) => app,
+        Err(error) => {
+            emit(json!({ "type": "error", "error": format!("app.db: {error}") }));
+            std::process::exit(1);
+        }
+    };
+
     let mut config = LogosConfig::new(
         db_path.to_string_lossy().into_owned(),
         DbKey::from_encryption_key(PROBE_DB_KEY),
@@ -115,13 +133,13 @@ fn main() {
         crossbeam_channel::select! {
             recv(commands_rx) -> command => {
                 let Ok(command) = command else { break };
-                if !handle_command(&mut client, command.trim()) {
+                if !handle_command(&mut client, &app, command.trim()) {
                     break;
                 }
             }
             recv(events) -> event => {
                 match event {
-                    Ok(event) => emit_event(&event),
+                    Ok(event) => emit_event(&event, &client, &app),
                     Err(_) => {
                         emit(json!({ "type": "event", "event": "closed" }));
                     }
@@ -138,7 +156,119 @@ fn emit(value: Value) {
     let _ = stdout.flush();
 }
 
-fn emit_event(event: &Event) {
+/// Reports a persistence failure without stopping the probe.
+fn store_error(error: &impl std::fmt::Display) {
+    emit(json!({ "type": "event", "event": "store_error", "error": error.to_string() }));
+}
+
+/// Saves what libchat currently reports about a conversation into `app.db`.
+/// `class_hint` names the class when the caller knows it; otherwise the
+/// stored class, then the protocol name, decides.
+fn refresh_conversation(
+    client: &LogosChatClient,
+    app: &AppStore,
+    convo_id: &str,
+    class_hint: Option<&str>,
+) {
+    let protocol = client.convo_type(convo_id).ok().map(str::to_string);
+    let class = match class_hint {
+        Some(class) => class.to_string(),
+        None => match app.class_of(convo_id) {
+            Ok(Some(class)) => class,
+            _ => class_from_protocol(protocol.as_deref()).to_string(),
+        },
+    };
+    let mut members: Vec<String> = client
+        .participants(convo_id)
+        .map(|set| set.into_iter().map(|account| account.to_string()).collect())
+        .unwrap_or_default();
+    members.sort();
+    let (title, description) = if class == "group" {
+        client
+            .group_metadata(convo_id)
+            .map(|meta| (meta.name, meta.desc))
+            .unwrap_or_default()
+    } else {
+        (String::new(), String::new())
+    };
+    let convo = Conversation {
+        convo_id: convo_id.to_string(),
+        class,
+        protocol,
+        title,
+        description,
+        members,
+    };
+    if let Err(error) = app.save_conversation(&convo) {
+        store_error(&error);
+    }
+}
+
+/// Records a sent message after `send_message` handed back its id.
+fn record_sent(app: &AppStore, convo_id: &str, message_id: &str, content: &[u8]) {
+    let message = Message {
+        chat_id: convo_id.to_string(),
+        convo_id: convo_id.to_string(),
+        direction: Direction::Sent,
+        sender_account: None,
+        sender_installation: None,
+        message_id: Some(message_id.to_string()),
+        timestamp_ms: now_ms(),
+        content: content.to_vec(),
+    };
+    if let Err(error) = app.record_message(&message) {
+        store_error(&error);
+    }
+}
+
+fn emit_event(event: &Event, client: &LogosChatClient, app: &AppStore) {
+    match event {
+        Event::ConversationStarted { convo_id, class } => {
+            let class = match format!("{class:?}").as_str() {
+                "Dm" => "direct",
+                "Group" => "group",
+                _ => "unknown",
+            };
+            refresh_conversation(client, app, convo_id, Some(class));
+        }
+        Event::MessageReceived {
+            convo_id,
+            content,
+            sender,
+            message_id,
+            ..
+        } => {
+            if matches!(app.class_of(convo_id), Ok(None)) {
+                refresh_conversation(client, app, convo_id, None);
+            }
+            let message = Message {
+                chat_id: convo_id.to_string(),
+                convo_id: convo_id.to_string(),
+                direction: Direction::Received,
+                sender_account: Some(sender.account().to_string()),
+                sender_installation: Some(sender.signer().to_string()),
+                message_id: Some(message_id.clone()),
+                timestamp_ms: now_ms(),
+                content: content.clone(),
+            };
+            if let Err(error) = app.record_message(&message) {
+                store_error(&error);
+            }
+        }
+        Event::MessageDelivered {
+            convo_id,
+            message_id,
+        } => {
+            if let Err(error) = app.mark_delivered(convo_id, message_id) {
+                store_error(&error);
+            }
+        }
+        Event::ConversationMembersChanged { convo_id }
+        | Event::ConversationRejoined { convo_id } => {
+            refresh_conversation(client, app, convo_id, None);
+        }
+        _ => {}
+    }
     let value = match event {
         Event::ConversationStarted { convo_id, class } => json!({
             "type": "event",
@@ -222,7 +352,7 @@ fn emit_event(event: &Event) {
 }
 
 /// Runs one command. Returns `false` when the probe should exit.
-fn handle_command(client: &mut logos_chat::LogosChatClient, line: &str) -> bool {
+fn handle_command(client: &mut LogosChatClient, app: &AppStore, line: &str) -> bool {
     if line.is_empty() {
         return true;
     }
@@ -237,31 +367,68 @@ fn handle_command(client: &mut logos_chat::LogosChatClient, line: &str) -> bool 
         "direct" => match first {
             Some(peer) => client
                 .create_direct_conversation(peer)
-                .map(|id| json!({ "convo_id": id }))
+                .map(|id| {
+                    refresh_conversation(client, app, &id, Some("direct"));
+                    json!({ "convo_id": id })
+                })
                 .map_err(|e| e.to_string()),
             None => Err(std::string::String::from("usage: direct ADDR")),
         },
         "group" => match (first, rest) {
             (Some(name), desc) => client
                 .create_group_conversation(&[], GroupMetadata::new(name, desc.unwrap_or("")))
-                .map(|id| json!({ "convo_id": id }))
+                .map(|id| {
+                    refresh_conversation(client, app, &id, Some("group"));
+                    json!({ "convo_id": id })
+                })
                 .map_err(|e| e.to_string()),
             _ => Err(std::string::String::from("usage: group NAME [DESC]")),
         },
         "add" => match (first, rest) {
             (Some(convo), Some(peer)) => client
                 .add_group_participants(convo, &[peer])
-                .map(|()| json!({ "ok": true }))
+                .map(|()| {
+                    refresh_conversation(client, app, convo, None);
+                    json!({ "ok": true })
+                })
                 .map_err(|e| e.to_string()),
             _ => Err(std::string::String::from("usage: add CONVO ADDR")),
         },
         "send" => match (first, rest) {
             (Some(convo), Some(text)) => client
                 .send_message(convo, text.as_bytes())
-                .map(|id| json!({ "message_id": id }))
+                .map(|id| {
+                    record_sent(app, convo, &id, text.as_bytes());
+                    json!({ "message_id": id })
+                })
                 .map_err(|e| e.to_string()),
             _ => Err(std::string::String::from("usage: send CONVO TEXT")),
         },
+        "history" => match first {
+            Some(convo) => {
+                let limit = rest
+                    .and_then(|value| value.parse::<usize>().ok())
+                    .unwrap_or(50)
+                    .clamp(1, 500);
+                app.messages(convo, limit)
+                    .map(|page| {
+                        let messages: Vec<Value> =
+                            page.iter().map(stored_message_json).collect();
+                        json!({ "messages": messages })
+                    })
+                    .map_err(|e| e.to_string())
+            }
+            None => Err(std::string::String::from("usage: history CONVO [LIMIT]")),
+        },
+        "conversations" => client
+            .list_all_conversations()
+            .map_err(|e| e.to_string())
+            .and_then(|ids| {
+                let live: Vec<String> = ids.into_iter().collect();
+                app.conversations(&live)
+                    .map(|rows| json!({ "conversations": rows }))
+                    .map_err(|e| e.to_string())
+            }),
         "list" => client
             .list_all_conversations()
             .map(|ids| {

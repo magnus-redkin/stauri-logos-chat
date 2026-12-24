@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import threading
@@ -352,6 +353,169 @@ def cmd_restart(args: argparse.Namespace) -> None:
         close_clients(restarted)
 
 
+def check_stored(
+    client: Client,
+    convo: str,
+    group: str | None,
+    expected: list[tuple[str, str, str, str | None]],
+    alice_addr: str,
+    bob_addr: str,
+    stage: str,
+    delivered: bool | None = None,
+) -> dict:
+    """Checks the probe's own store (`history`, `conversations`) for one client."""
+    profile = client.profile
+    messages = client.ok(f"history {convo}")["messages"]
+    got = [(m["direction"], m["content"], m["message_id"]) for m in messages]
+    if got != [(d, c, i) for d, c, i, _ in expected]:
+        raise SystemExit(f"{profile}: {stage}: history is {got}, expected {expected}")
+    for message, (direction, _, _, sender) in zip(messages, expected):
+        if message["sender"] != sender:
+            raise SystemExit(
+                f"{profile}: {stage}: sender {message['sender']} for {message['content']!r}, expected {sender}"
+            )
+        if message["convo_id"] != convo or message["seq"] <= 0:
+            raise SystemExit(f"{profile}: {stage}: bad row {message}")
+        if direction == "sent" and delivered and not message["delivered"]:
+            raise SystemExit(f"{profile}: {stage}: sent message not marked delivered")
+
+    rows = {row["convo_id"]: row for row in client.ok("conversations")["conversations"]}
+    direct = rows.get(convo)
+    if direct is None:
+        raise SystemExit(f"{profile}: {stage}: direct conversation is not stored")
+    if (
+        direct["class"] != "direct"
+        or direct["protocol"] not in ("DirectV1", "GroupV1")
+        or set(direct["members"]) != {alice_addr, bob_addr}
+    ):
+        raise SystemExit(f"{profile}: {stage}: direct row is {direct}")
+    stored = [direct]
+    if group is not None:
+        grp = rows.get(group)
+        if (
+            grp is None
+            or grp["class"] != "group"
+            or grp["protocol"] != "GroupV3"
+            or grp["title"] != "Persist"
+            or grp["description"] != "persist-group-description"
+            or grp["members"] != [alice_addr]
+        ):
+            raise SystemExit(f"{profile}: {stage}: group row is {grp}")
+        stored.append(grp)
+    elif len(rows) != 1:
+        raise SystemExit(f"{profile}: {stage}: unexpected conversations {list(rows)}")
+    # `live` depends on what libchat restored in this process; the rest must
+    # be identical across the restart.
+    return {
+        "history": messages,
+        "conversations": [
+            {key: value for key, value in row.items() if key != "live"} for row in stored
+        ],
+    }
+
+
+def cmd_persist(args: argparse.Namespace) -> None:
+    """Checks the app-side store: messages and conversations survive a restart."""
+    state = ROOT / "tmp" / "persist-state"
+    shutil.rmtree(state, ignore_errors=True)
+    clients = {p: Client(p, state=state) for p in ("alice", "bob")}
+    for client in clients.values():
+        client.wait_ready()
+    alice, bob = clients["alice"], clients["bob"]
+    try:
+        alice_addr, bob_addr = alice.address, bob.address
+        print("addresses:", alice_addr, bob_addr)
+        convo = bob.ok(f"direct {alice.address}")["convo_id"]
+        alice.wait_event(
+            lambda e: e.get("convo_id") == convo and e.get("event") == "conversation_started",
+            what="alice sees the invitation",
+        )
+        sent_bob = bob.ok(f"send {convo} persist-from-bob")["message_id"]
+        alice.wait_message(convo, "persist-from-bob")
+        sent_alice = alice.ok(f"send {convo} persist-from-alice")["message_id"]
+        bob.wait_message(convo, "persist-from-alice")
+        group = alice.ok("group Persist persist-group-description")["convo_id"]
+
+        expected_history = {
+            "alice": [
+                ("received", "persist-from-bob", sent_bob, bob_addr),
+                ("sent", "persist-from-alice", sent_alice, None),
+            ],
+            "bob": [
+                ("sent", "persist-from-bob", sent_bob, None),
+                ("received", "persist-from-alice", sent_alice, alice_addr),
+            ],
+        }
+        before = {}
+        for name, client in (("alice", alice), ("bob", bob)):
+            delivered = client.try_wait_event(
+                lambda e, sent_id=sent_alice if name == "alice" else sent_bob: e.get("event") == "message_delivered"
+                and e.get("message_id") == sent_id,
+                timeout=60,
+            )
+            print(f"{name}: delivery event for own message: {delivered is not None}")
+            before[name] = check_stored(
+                client,
+                convo,
+                group if name == "alice" else None,
+                expected_history[name],
+                alice_addr,
+                bob_addr,
+                stage="before restart",
+                delivered=delivered is not None,
+            )
+            for row in client.ok("conversations")["conversations"]:
+                if not row["live"]:
+                    raise SystemExit(f"{name}: before restart: {row['convo_id']} is not live")
+        print("stored before restart: OK")
+    finally:
+        close_clients(clients)
+
+    restarted = {p: Client(p, state=state) for p in ("alice", "bob")}
+    for client in restarted.values():
+        client.wait_ready()
+    try:
+        alice2, bob2 = restarted["alice"], restarted["bob"]
+        if alice2.address != alice_addr or bob2.address != bob_addr:
+            raise SystemExit("addresses changed across restart")
+        for name, client in (("alice", alice2), ("bob", bob2)):
+            live = [row["convo_id"] for row in client.ok("list")["conversations"]]
+            print(f"{name} list after restart:", json.dumps(live))
+            after = check_stored(
+                client,
+                convo,
+                group if name == "alice" else None,
+                expected_history[name],
+                alice_addr,
+                bob_addr,
+                stage="after restart",
+            )
+            if after != before[name]:
+                raise SystemExit(
+                    f"{name}: stored state changed across restart:\n"
+                    f"before: {json.dumps(before[name], indent=2)}\n"
+                    f"after:  {json.dumps(after, indent=2)}"
+                )
+            for row in client.ok("conversations")["conversations"]:
+                if row["live"] != (row["convo_id"] in live):
+                    raise SystemExit(
+                        f"{name}: live={row['live']} for {row['convo_id']}, libchat lists {live}"
+                    )
+            print(
+                f"{name} conversations after restart:",
+                json.dumps(
+                    [
+                        {k: row[k] for k in ("convo_id", "class", "protocol", "title", "members", "live")}
+                        for row in client.ok("conversations")["conversations"]
+                    ]
+                ),
+            )
+        print("stored after restart matches")
+        print("OK")
+    finally:
+        close_clients(restarted)
+
+
 def cmd_resources(args: argparse.Namespace) -> None:
     clients = start_clients(ALL_PROFILES)
     try:
@@ -414,6 +578,7 @@ def main() -> None:
         ("roundtrip", cmd_roundtrip),
         ("group", cmd_group),
         ("restart", cmd_restart),
+        ("persist", cmd_persist),
         ("resources", cmd_resources),
     ):
         sub.add_parser(name).set_defaults(func=func)

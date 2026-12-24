@@ -13,6 +13,9 @@ path = "src/main.rs"
 # library directly (not logoscore/chat_module) is the point of this probe.
 logos-chat = { git = "https://github.com/logos-messaging/logos-chat", rev = "25f062ab564a81684315aabdde09dd80be50bc0d" }
 crossbeam-channel = "0.5"
+# Message content store from the same logos-chat revision: libchat does not
+# store message bodies, the application does.
+message-store = { git = "https://github.com/logos-messaging/logos-chat", rev = "25f062ab564a81684315aabdde09dd80be50bc0d" }
 serde_json = "1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
 

@@ -3557,6 +3557,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 
 [[package]]
+name = "message-store"
+version = "0.1.0"
+source = "git+https://github.com/logos-messaging/logos-chat?rev=25f062ab564a81684315aabdde09dd80be50bc0d#25f062ab564a81684315aabdde09dd80be50bc0d"
+dependencies = [
+ "rusqlite",
+]
+
+[[package]]
 name = "mio"
 version = "1.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4142,6 +4150,7 @@ version = "0.1.0"
 dependencies = [
  "crossbeam-channel",
  "logos-chat",
+ "message-store",
  "serde_json",
  "tracing-subscriber",
 ]

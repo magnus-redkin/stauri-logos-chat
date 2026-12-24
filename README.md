@@ -50,7 +50,14 @@ Detailed notes and the migration plan are in `stauri-app/docs/en/logos_migration
   (`logos_chat::open`), without `logoscore`, `chat_module` or Qt, the way
   Stauri would use it. One process is one profile; commands come on stdin as
   JSON lines. `probe_rs.py` drives it (`roundtrip`, `group`, `restart`,
-  `resources`). Build it with
+  `persist`, `resources`). Persistence lives in `app.db` next to libchat's
+  `chat.db`: message bodies through `message-store` from the same
+  `logos-chat` revision (`message_store_*` tables, `chat_id` = `convo_id` for
+  now) and the probe's own `app_conversations` table (class, protocol, group
+  title and description, members, created/last-activity time). The `history
+  CONVO [LIMIT]` and `conversations` commands read it back; `conversations`
+  adds `live`, whether libchat still knows the conversation in this process.
+  Build it with
   `LOGOS_DELIVERY_LIB_DIR=$PWD/tmp/delivery-lib cargo build --release`; that
   directory needs `liblogosdelivery.so` from a build of the pinned
   `logos-delivery` flake input. A copy already sits in `delivery_module`'s
@@ -82,6 +89,8 @@ Detailed notes and the migration plan are in `stauri-app/docs/en/logos_migration
 6. ~~Capture new-format message samples for format detection in Stauri.~~ Done.
 7. ~~Measure resource consumption.~~ Done.
 8. ~~Check compatibility with Basecamp/Chat.~~ Done.
+9. ~~Store messages with `message-store` and keep conversations in the
+   probe's own table.~~ Done.
 
 ## Status
 
@@ -134,6 +143,21 @@ Detailed notes and the migration plan are in `stauri-app/docs/en/logos_migration
   same read-only state the module calls `history_only`. Message content is
   not stored by `libchat` at all: the application records it with
   `message-store`. Upstream `main` still has the same limitation.
+- **Persistence (own layer):** `python3 probe_rs.py persist` passes. Before a
+  restart `alice` and `bob` exchange direct messages both ways and `alice`
+  creates a group; after the restart the stored layer returns the same
+  messages (direction, sender account, `message_id`, order), the same
+  conversation rows (direct with both members, `DirectV1`/`GroupV1`; the
+  group with title, description, `GroupV3` and its members) and the same
+  `created_at_ms`/`last_activity_ms`. What libchat restores differs: on
+  `alice` the invited direct conversation is still live (`GroupV1`,
+  `can_send: false`), while `bob`'s created direct conversation and the
+  `GroupV3` group are gone (`live: false`). Message bodies come from
+  `message-store` (`message_store_messages`), the conversation metadata from
+  `app_conversations` in the same `app.db`. The `delivered` flag is set on
+  `MessageDelivered`; no delivery events arrived in the devnet run, so the
+  flag is covered by the probe's `cargo test` unit tests. When `logos-chat`
+  fixes persistence, the conversation layer will be adjusted to it.
 - **Where files go:** the embedded node creates `data/messaging.db` relative
   to the process's current working directory, not under the chat database
   path; `probe_rs.py` starts each profile with its directory as `cwd`. Stauri
