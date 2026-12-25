@@ -33,6 +33,25 @@ use store::{AppStore, Conversation, class_from_protocol, now_ms, stored_message_
 /// the OS keychain or a password prompt, never from a constant.
 const PROBE_DB_KEY: [u8; 32] = *b"probe-rs throwaway db key!!!!!!!";
 
+unsafe extern "C" {
+    /// Exported by `liblogosdelivery` since 0.39: `version / git commit hash:
+    /// v<version>-g<short hash>`; the bindings check the same export at start.
+    fn logosdelivery_version() -> *const std::ffi::c_char;
+}
+
+/// The version string of the `liblogosdelivery` this process actually loaded,
+/// so every log says which build produced it.
+fn library_version() -> String {
+    // SAFETY: a context-free export returning a NUL-terminated static string,
+    // or null; it is copied before any other library call.
+    let ptr = unsafe { logosdelivery_version() };
+    if ptr.is_null() {
+        return String::from("unknown");
+    }
+    let raw = unsafe { std::ffi::CStr::from_ptr(ptr) }.to_string_lossy();
+    raw.rsplit(' ').next().unwrap_or(&raw).trim().to_string()
+}
+
 fn main() {
     // Optional chat-library tracing on stderr; stderr goes to the probe log.
     if let Ok(directive) = std::env::var("PROBE_TRACE") {
@@ -95,6 +114,26 @@ fn main() {
     let mut p2p = P2pConfig::default();
     p2p.preset = preset;
     p2p.log_level = std::env::var("PROBE_LOG_LEVEL").unwrap_or_else(|_| "ERROR".into());
+    // Only with the patched logos-chat from env/patches/logos-chat, which adds
+    // these fields to `P2pConfig`.
+    #[cfg(feature = "p2p-mode")]
+    {
+        p2p.mode = std::env::var("PROBE_P2P_MODE").unwrap_or_else(|_| "Core".into());
+        p2p.data_dir = std::env::var("PROBE_DATA_DIR").ok();
+    }
+    #[cfg(feature = "p2p-mode")]
+    let mode = p2p.mode.clone();
+    #[cfg(not(feature = "p2p-mode"))]
+    let mode = String::from("Core");
+    let library = library_version();
+    // First line of every probe log: which library and settings this run used.
+    eprintln!(
+        "probe-rs: library_version={library} mode={mode} preset={} log_level={} p2p_mode_feature={}",
+        p2p.preset,
+        p2p.log_level,
+        cfg!(feature = "p2p-mode"),
+    );
+    let log_level = p2p.log_level.clone();
     config.set_p2p_config(p2p);
 
     let (mut client, events) = match open(config) {
@@ -110,6 +149,9 @@ fn main() {
         "address": client.addr(),
         "installation": client.installation_name(),
         "dir": dir.to_string_lossy(),
+        "library_version": library,
+        "mode": mode,
+        "log_level": log_level,
     }));
 
     let (commands_tx, commands_rx) = crossbeam_channel::unbounded::<String>();

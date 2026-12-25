@@ -59,10 +59,12 @@ Detailed notes and the migration plan are in `stauri-app/docs/en/logos_migration
   adds `live`, whether libchat still knows the conversation in this process.
   Build it with
   `LOGOS_DELIVERY_LIB_DIR=$PWD/tmp/delivery-lib cargo build --release`; that
-  directory needs `liblogosdelivery.so` from a build of the pinned
-  `logos-delivery` flake input. A copy already sits in `delivery_module`'s
-  module directory of the `logosctl` stack. The probe links the library built
-  from `logos-chat` revision `25f062a` (the one `chat_module` 0.4.1 wraps).
+  directory needs `liblogosdelivery.so`. Until 2026-12-25 it was a symlink
+  to the copy in `delivery_module`'s directory of the `logosctl` stack,
+  which is `v0.41.0-g686d3b`—**not** the `logos-delivery` revision
+  `logos-chat` `25f062a` pins (`991d9dff`, `v0.39.1`). Prefer the builds
+  from the pinned environment below; `probe-rs` prints the version of the
+  library it loaded in `ready` and as the first line of its log.
 - `probe_compat.py`—compatibility probe between the embedded client and the
   official module: starts a `logosctl` daemon with `chat_module` and a
   `probe-rs` client on the same preset (`--preset logos.dev` by default,
@@ -76,6 +78,77 @@ Detailed notes and the migration plan are in `stauri-app/docs/en/logos_migration
     invites;
   - `resources.json`—idle and active resource measurements.
   - `resources-rs.json`—the same measurement for the embedded Rust probe.
+
+## Build environment (`env/`)
+
+Every result in this repository must say which code produced it, so the
+library and the probe are built from one pin: `logos-chat` `25f062a`. Its
+`flake.lock` fixes `logos-delivery` (`991d9dff`, `v0.39.1`), nixpkgs and
+rust-overlay; `env/flake.nix` reuses them, so nothing drifts.
+
+```bash
+scripts/env-fetch.sh            # with network: all inputs, toolchain, crates
+scripts/env-build.sh            # offline, no substituters; or: trace edge
+source env/out/trace/env.sh     # select a build for probe_rs.py
+PROBE_LOG_LEVEL=DEBUG python3 probe_rs.py roundtrip --pause 3
+```
+
+Builds (each in `env/out/<build>/` with `manifest.json` and `env.sh`):
+
+| Build | `liblogosdelivery` | `probe-rs` |
+|---|---|---|
+| `reference` | as `logos-chat` ships it: logs compiled out above `FATAL` | pinned `logos-chat` |
+| `trace` | `TRACE` + `env/patches/logos-delivery/*.patch` | pinned `logos-chat` |
+| `edge` | the same library as `trace` | `logos-chat` + `env/patches/logos-chat/*.patch`, feature `p2p-mode` |
+
+`env/patches/logos-delivery/0001-logos-test-preset-current-fleet.patch` is
+needed to reach the live `logos.test` fleet at all. `logos-delivery`
+`991d9dff`, the revision `logos-chat` `25f062a` pins, still names the previous
+peer IDs and mix keys for the six test nodes; the fleet now presents the ones
+in the `0.41.0` preset. Without the patch every entry node fails with
+`Noise handshake, peer id don't match!` and the node has no relay peers, so
+`reference` (and the unpatched `liblogosdelivery-trace` package) cannot join
+the network today. `trace` and `edge` have the patch. Keys rotate; if the
+mismatch comes back, take the current `LogosTestConf` from
+`logos-delivery/logos_delivery/waku/factory/networks_config.nim`.
+
+`scripts/env-fetch.sh` is defensive about this machine's network: IPv6 to the
+Fastly CDN connects but drops TLS, so `scripts/env-ipv4-prefetch.py` fetches
+the files `nix build --dry-run` says it would build over IPv4 first (each
+checked against the derivation's sha256), and the Cargo crates, whose
+`index.crates.io` is on the same CDN, are seeded from `~/.cargo` when the
+network fetch fails (`Cargo.lock` checksums and pinned git commits decide what
+is accepted; `--offline` then verifies completeness). Both run only after nix
+fails, nothing is taken on trust.
+
+Logging has two levels. The **compile-time** level (`chroniclesLogLevel`)
+removes everything below it from the binary—`logos-chat` builds with
+`FATAL`, so its library can never print debug logs. The **runtime** level
+(`PROBE_LOG_LEVEL`) filters what is compiled in. To log something the
+library does not, add a patch to `env/patches/logos-delivery/` (it must be
+`git add`ed to be visible to the flake) and rebuild `edge`.
+
+What a run records:
+
+- `manifest.json`: pins, derivation, library path, sha256 and version
+  string, compiled log level, patches with their sha256, probe-rs sha256,
+  features, toolchain;
+- per profile, `build-manifest.json` (a copy), a first log line
+  `==== probe_rs.py run {...}` with the build and every `PROBE_*` setting,
+  and `events.jsonl` — every event the chat layer handed the probe
+  (`conversation_started`, `message_received`, `message_acked`, …) with the
+  local time it arrived, in the order they came;
+- `probe-rs` itself then logs `probe-rs: library_version=… mode=…
+  preset=… log_level=…`.
+
+`roundtrip` takes `--pause SEC` (between joining the conversation and the
+first message) and `--wait SEC` (per message/event, default 180).
+
+Settings: `PROBE_LOG_LEVEL` (library, runtime), `PROBE_TRACE` (Rust side:
+`info`, `debug`), and with the `edge` build `PROBE_P2P_MODE` (`Core`/`Edge`),
+`PROBE_DATA_DIR` and `PROBE_P2P_OPTIONS` (`key=value,…` passed to
+`DeliveryConfig::option`, e.g. `mix=false`). `PROBE_P2P_MODE_ALICE=Edge` and
+similar set one profile only.
 
 ## Plan
 

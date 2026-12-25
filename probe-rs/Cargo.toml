@@ -8,6 +8,12 @@ publish = false
 name = "probe-rs"
 path = "src/main.rs"
 
+[features]
+# Reads PROBE_P2P_MODE / PROBE_DATA_DIR into `P2pConfig`. Needs the patched
+# logos-chat from env/patches/logos-chat (scripts/env-build.sh builds it that
+# way); the pinned upstream revision has no such fields.
+p2p-mode = []
+
 [dependencies]
 # The chat library itself, at the revision chat_module 0.4.1 wraps. Using the
 # library directly (not logoscore/chat_module) is the point of this probe.

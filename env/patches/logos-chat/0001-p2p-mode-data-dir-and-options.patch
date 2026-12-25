@@ -1,0 +1,59 @@
+diff --git a/extensions/embedded-logos-delivery/src/lib.rs b/extensions/embedded-logos-delivery/src/lib.rs
+index e9b3711..b04727f 100644
+--- a/extensions/embedded-logos-delivery/src/lib.rs
++++ b/extensions/embedded-logos-delivery/src/lib.rs
+@@ -59,6 +59,8 @@ pub struct P2pConfig {
+     pub preset: String,
+     pub port: u16,
+     pub log_level: String,
++    pub mode: String,
++    pub data_dir: Option<String>,
+ }
+ 
+ impl Default for P2pConfig {
+@@ -69,6 +71,8 @@ impl Default for P2pConfig {
+             preset: "logos.test".into(),
+             port: 0,
+             log_level: "ERROR".into(),
++            mode: "Core".into(),
++            data_dir: None,
+         }
+     }
+ }
+@@ -132,16 +136,26 @@ impl EmbeddedLogosDelivery {
+             .enable_all()
+             .build()
+             .map_err(|e| DeliveryError::Startup(e.to_string()))?;
+-        let inner = BlockingDeliveryNode::start(
+-            DeliveryConfig::default()
+-                .preset(cfg.preset)
+-                .tcp_port(cfg.port)
+-                // QUIC listens on UDP at the TCP port number, so discv5 cannot share it.
+-                .discv5_udp_port(0)
+-                .log_level(cfg.log_level)
+-                .wait_for_connection(CONNECT_WAIT),
+-            runtime.handle().clone(),
+-        )?;
++        let mut delivery = DeliveryConfig::default()
++            .preset(cfg.preset)
++            .mode(cfg.mode)
++            .tcp_port(cfg.port)
++            // QUIC listens on UDP at the TCP port number, so discv5 cannot share it.
++            .discv5_udp_port(0)
++            .log_level(cfg.log_level)
++            .wait_for_connection(CONNECT_WAIT);
++        if let Some(data_dir) = cfg.data_dir {
++            delivery = delivery.option("localStoragePath", data_dir);
++        }
++        // Experiment hook: extra kernel options as `key=value,key=value`.
++        if let Ok(extra) = std::env::var("PROBE_P2P_OPTIONS") {
++            for pair in extra.split(',').filter(|p| !p.trim().is_empty()) {
++                if let Some((key, value)) = pair.split_once('=') {
++                    delivery = delivery.option(key.trim().to_string(), value.trim().to_string());
++                }
++            }
++        }
++        let inner = BlockingDeliveryNode::start(delivery, runtime.handle().clone())?;
+         let (inbound_tx, inbound) = bounded(QUEUE_CAPACITY);
+         let (reports_tx, reports) = bounded(QUEUE_CAPACITY);
+         let (fetches, fetches_rx) = bounded::<Fetch>(QUEUE_CAPACITY);

@@ -47,6 +47,12 @@ class Client:
         self.dir = (state or STATE) / profile
         self.dir.mkdir(parents=True, exist_ok=True)
         env = os.environ.copy()
+        # Per-profile overrides, e.g. PROBE_P2P_MODE_ALICE=Edge for a mixed
+        # Edge/Core run (needs the `edge` build, see scripts/env-build.sh).
+        for key in ("PROBE_P2P_MODE", "PROBE_LOG_LEVEL"):
+            override = env.get(f"{key}_{profile.upper()}")
+            if override:
+                env[key] = override
         env["LD_LIBRARY_PATH"] = f"{LIB_DIR}:{env.get('LD_LIBRARY_PATH', '')}".rstrip(":")
         cmd = [str(BINARY), "--dir", str(self.dir)]
         if ephemeral:
@@ -55,6 +61,11 @@ class Client:
             cmd += ["--preset", preset]
         self.log_path = self.dir / "probe-rs.log"
         self.log = open(self.log_path, "a")
+        # Every JSON event probe-rs prints (chat layer results included), with
+        # the time it arrived, so a run can be reconstructed after the fact.
+        self.events_path = self.dir / "events.jsonl"
+        self.events_log = open(self.events_path, "a")
+        self._write_run_header(cmd, env)
         self.proc = subprocess.Popen(
             cmd,
             stdin=subprocess.PIPE,
@@ -70,10 +81,37 @@ class Client:
         self.error: str | None = None
         self.events: list[dict] = []
         self.pending: dict[str, dict] = {}
-        self.lock = threading.Lock()
+        self.lock = threading.RLock()  # Condition wraps it; _record_event re-enters
         self.cond = threading.Condition(self.lock)
         self.stdout_lines: list[str] = []
         threading.Thread(target=self._read, daemon=True).start()
+
+    def _write_run_header(self, cmd: list[str], env: dict[str, str]) -> None:
+        """Starts each run in the log with what produced it: the build
+        (env/out/<build>/manifest.json, copied next to the log) and the
+        PROBE_* settings. probe-rs then adds the version of the library it
+        actually loaded."""
+        manifest_path = env.get("PROBE_BUILD_MANIFEST")
+        build = {"build": env.get("PROBE_BUILD", "unmanaged")}
+        if manifest_path and Path(manifest_path).exists():
+            shutil.copy(manifest_path, self.dir / "build-manifest.json")
+            manifest = json.loads(Path(manifest_path).read_text())
+            build.update(
+                library=manifest["library"]["version"],
+                library_sha256=manifest["library"]["sha256"],
+                log_level_compiled=manifest["library"]["chronicles_log_level_compiled"],
+                probe_rs_sha256=manifest["probe_rs"]["sha256"],
+            )
+        settings = {k: v for k, v in sorted(env.items()) if k.startswith("PROBE_")}
+        header = {
+            "run_started": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+            "profile": self.profile,
+            "command": cmd,
+            **build,
+            "settings": settings,
+        }
+        self.log.write("==== probe_rs.py run " + json.dumps(header) + "\n")
+        self.log.flush()
 
     def _read(self) -> None:
         assert self.proc.stdout is not None
@@ -100,12 +138,19 @@ class Client:
                     self.ready.set()
                 elif kind == "event":
                     self.events.append(msg)
+                    self._record_event(msg)
                 elif kind == "error":
                     self.error = msg.get("error")
                     self.ready.set()
                 elif kind == "result":
                     self.pending[msg["command"]] = msg
                 self.cond.notify_all()
+
+    def _record_event(self, event: dict) -> None:
+        stamp = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+        with self.lock:
+            self.events_log.write(json.dumps({"at": stamp, **event}, ensure_ascii=False) + "\n")
+            self.events_log.flush()
 
     def wait_ready(self, timeout: float = 120) -> None:
         if not self.ready.wait(timeout):
@@ -251,6 +296,7 @@ def close_clients(clients: dict[str, Client]) -> None:
 
 
 def cmd_roundtrip(args: argparse.Namespace) -> None:
+    wait = args.wait
     clients = start_clients(["alice", "bob"])
     try:
         alice, bob = clients["alice"], clients["bob"]
@@ -261,14 +307,20 @@ def cmd_roundtrip(args: argparse.Namespace) -> None:
         alice.wait_event(
             lambda e: e.get("convo_id") == convo
             and e.get("event") in ("conversation_started", "message_received"),
+            timeout=wait,
             what="alice sees the invitation",
         )
         print("alice joined", convo)
+        if args.pause:
+            # In Edge the new filter subscription needs about a second; a
+            # message sent before it is lost (docs: logos_migration §7.1).
+            print(f"pause {args.pause}s before the first message")
+            time.sleep(args.pause)
         bob.ok(f"send {convo} hello-from-bob")
-        alice.wait_message(convo, "hello-from-bob")
+        alice.wait_message(convo, "hello-from-bob", timeout=wait)
         print("alice got message")
         alice.ok(f"send {convo} hi-bob-got-it")
-        bob.wait_message(convo, "hi-bob-got-it")
+        bob.wait_message(convo, "hi-bob-got-it", timeout=wait)
         print("bob got reply")
         print("OK")
     finally:
@@ -581,7 +633,17 @@ def main() -> None:
         ("persist", cmd_persist),
         ("resources", cmd_resources),
     ):
-        sub.add_parser(name).set_defaults(func=func)
+        cmd = sub.add_parser(name)
+        cmd.set_defaults(func=func)
+        if name == "roundtrip":
+            cmd.add_argument(
+                "--pause", type=float, default=0.0,
+                help="seconds between alice joining and bob's first message",
+            )
+            cmd.add_argument(
+                "--wait", type=float, default=180.0,
+                help="seconds to wait for each message or event",
+            )
     args = parser.parse_args()
     args.func(args)
 

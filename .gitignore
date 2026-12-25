@@ -10,3 +10,6 @@ __pycache__/
 *.pyc
 
 data/
+
+# Build environment outputs (scripts/env-*.sh)
+/env/out/
