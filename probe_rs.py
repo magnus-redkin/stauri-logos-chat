@@ -13,6 +13,7 @@ import argparse
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import threading
@@ -29,6 +30,32 @@ BINARY = Path(
 LIB_DIR = Path(os.environ.get("LOGOS_DELIVERY_LIB_DIR", ROOT / "tmp" / "delivery-lib"))
 ALL_PROFILES = ["alice", "bob", "carol"]
 CLK_TCK = os.sysconf("SC_CLK_TCK")
+
+
+# A preset entry node: the route to it tells whether runs went through a VPN.
+ENTRY_HOST = "node-01.do-ams3.logos.test.status.im"
+
+
+def network_path() -> dict:
+    """Describes how this machine reaches the fleet: TUN interfaces that are
+    up and the route to an entry node. Earlier measurements silently ran
+    through a VPN tunnel; every run header now records it."""
+    net = Path("/sys/class/net")
+    tun = sorted(
+        d.name for d in net.iterdir()
+        if (d / "tun_flags").exists() and (d / "operstate").read_text().strip() != "down"
+    ) if net.exists() else []
+    info: dict = {"tun_interfaces": tun}
+    try:
+        ip = socket.getaddrinfo(ENTRY_HOST, 30303, socket.AF_INET)[0][4][0]
+        route = subprocess.run(
+            ["ip", "route", "get", ip], capture_output=True, text=True, timeout=5
+        ).stdout.split()
+        info["entry_node"] = ip
+        info["route_dev"] = route[route.index("dev") + 1] if "dev" in route else None
+    except (OSError, subprocess.SubprocessError, IndexError) as error:
+        info["error"] = str(error)
+    return info
 
 
 class Client:
@@ -109,6 +136,7 @@ class Client:
             "command": cmd,
             **build,
             "settings": settings,
+            "network": network_path(),
         }
         self.log.write("==== probe_rs.py run " + json.dumps(header) + "\n")
         self.log.flush()
@@ -297,11 +325,17 @@ def close_clients(clients: dict[str, Client]) -> None:
 
 def cmd_roundtrip(args: argparse.Namespace) -> None:
     wait = args.wait
+    # Seconds per step, printed as one TIMING line even when a step times
+    # out, so scripts/matrix.py can tabulate runs.
+    timing: dict = {}
+    t_start = time.monotonic()
     clients = start_clients(["alice", "bob"])
+    timing["ready_s"] = round(time.monotonic() - t_start, 2)
     try:
         alice, bob = clients["alice"], clients["bob"]
         print("alice address:", alice.address)
         print("bob address:", bob.address)
+        t_direct = time.monotonic()
         convo = bob.ok(f"direct {alice.address}")["convo_id"]
         print("bob direct convo:", convo)
         alice.wait_event(
@@ -316,14 +350,20 @@ def cmd_roundtrip(args: argparse.Namespace) -> None:
             # message sent before it is lost (docs: logos_migration §7.1).
             print(f"pause {args.pause}s before the first message")
             time.sleep(args.pause)
+        timing["invite_s"] = round(time.monotonic() - t_direct, 2)
+        t_hello = time.monotonic()
         bob.ok(f"send {convo} hello-from-bob")
         alice.wait_message(convo, "hello-from-bob", timeout=wait)
+        timing["hello_s"] = round(time.monotonic() - t_hello, 2)
         print("alice got message")
+        t_reply = time.monotonic()
         alice.ok(f"send {convo} hi-bob-got-it")
         bob.wait_message(convo, "hi-bob-got-it", timeout=wait)
+        timing["reply_s"] = round(time.monotonic() - t_reply, 2)
         print("bob got reply")
         print("OK")
     finally:
+        print("TIMING " + json.dumps(timing), flush=True)
         close_clients(clients)
 
 
